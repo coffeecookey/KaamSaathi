@@ -1,0 +1,13 @@
+{
+  "error.AUDIO_TOO_LARGE": "Recording is too long. Keep it under 30 seconds.",
+  "error.UNSUPPORTED_AUDIO": "This audio format is not supported. Type your question instead.",
+  "error.EMPTY_INPUT": "Nothing was said or typed.",
+  "error.TEXT_TOO_LONG": "Keep your question under 500 characters.",
+  "error.AMBIGUOUS_INPUT": "Either speak or type, not both.",
+  "error.INVALID_COMPANY": "Something went wrong. Please reload and try again.",
+  "error.HISTORY_TOO_LONG": "Something went wrong. Please reload and try again.",
+  "error.EMPTY_TRANSCRIPT": "Couldn't hear that clearly. Speak again or type.",
+  "error.STT_FAILED": "Couldn't convert speech to text. Speak again or type.",
+  "error.RATE_LIMITED": "Server is busy. Try again in {wait_s} seconds.",
+  "error.STT_UNAVAILABLE": "Voice is off in demo mode. Tap a demo question below or type."
+}

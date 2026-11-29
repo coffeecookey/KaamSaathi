@@ -1,0 +1,103 @@
+/* Minimal styling for the UC-01 chat page: mobile-first, large tap targets
+   for technicians working with gloves or wet hands. */
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f4f4f5;
+}
+
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 1rem;
+  gap: 1rem;
+}
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.bubble--technician {
+  align-self: flex-end;
+  background: #2563eb;
+  color: #fff;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.text-input-bar {
+  flex: 1;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.text-input-bar input {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d4d4d8;
+  font-size: 1rem;
+}
+
+.text-input-counter {
+  align-self: center;
+  font-size: 0.75rem;
+  color: #71717a;
+}
+
+.mic-button {
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 50%;
+  border: none;
+  font-size: 1.5rem;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.mic-button[data-state="recording"] {
+  background: #dc2626;
+}
+
+.mic-button[data-state="denied"] {
+  background: #a1a1aa;
+}
+
+.mic-button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.toast {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toast--error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}

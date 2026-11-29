@@ -1,0 +1,32 @@
+# App-level error type and the catalogue of error codes UC-01 defines.
+# Pre-stream validation errors are raised as AppError and turned into JSON by
+# main.py's exception handler; mid-stream failures are caught by the
+# orchestrator and turned into an SSE `error` event instead.
+
+
+class AppError(Exception):
+    """An error with a stable code, HTTP status and locale message key."""
+
+    def __init__(self, code: str, http_status: int, message_key: str, **vars: str):
+        super().__init__(code)
+        self.code = code
+        self.http_status = http_status
+        self.message_key = message_key
+        self.vars = vars
+
+
+# code -> (http_status, retryable). http_status is only meaningful for errors
+# raised before streaming starts; SSE errors always ride on a 200 stream.
+ERROR_CATALOGUE: dict[str, tuple[int, bool]] = {
+    "AUDIO_TOO_LARGE": (413, False),
+    "UNSUPPORTED_AUDIO": (415, False),
+    "EMPTY_INPUT": (400, False),
+    "TEXT_TOO_LONG": (400, False),
+    "AMBIGUOUS_INPUT": (400, False),
+    "INVALID_COMPANY": (400, False),
+    "HISTORY_TOO_LONG": (400, False),
+    "EMPTY_TRANSCRIPT": (200, False),
+    "STT_FAILED": (200, True),
+    "RATE_LIMITED": (200, True),
+    "STT_UNAVAILABLE": (200, False),
+}
