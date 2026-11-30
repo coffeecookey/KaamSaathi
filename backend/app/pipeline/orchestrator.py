@@ -9,11 +9,13 @@ from app.core.sse import format_event
 from app.pipeline import stt
 from app.pipeline.extract import extract_entities
 from app.pipeline.retrieve import retrieve_chunks
+from app.pipeline.web import web_search
 from app.schemas import (
     ChatRequest,
     DoneEvent,
     ErrorEvent,
     MetaEvent,
+    MetaUpdateEvent,
     RetrievalResult,
     RetrieveMeta,
     StepEvent,
@@ -25,7 +27,8 @@ async def run_chat_turn(
 ) -> AsyncIterator[str]:
     """Yield SSE chunks for one turn: a `meta` event with the transcript and
     its extracted entities (UC-03), a `step` event with the UC-04 retrieval
-    debug meta, then (not yet implemented) draft/verify/safety, then `done`."""
+    debug meta, a `meta_update` event if UC-05's web fallback ran, then (not
+    yet implemented) draft/verify/safety, then `done`."""
     try:
         transcript, language = _resolve_transcript(request, audio_bytes, audio_mime)
     except AppError as error:
@@ -47,8 +50,16 @@ async def run_chat_turn(
         yield format_event(_error_event(error))
         return
     yield format_event(StepEvent(step="retrieve", meta=_retrieve_meta(retrieval)))
-    # UC-05 onward (web fallback/draft/verify/safety) is out of scope here.
+
+    if _should_search_web(retrieval):
+        web_result = web_search(retrieval.keywords, entities.error_code, entities.model)
+        yield format_event(MetaUpdateEvent(web_used=web_result.used, web_error=web_result.error))
+    # UC-06 onward (draft/verify/safety) is out of scope here.
     yield format_event(DoneEvent())
+
+
+def _should_search_web(retrieval: RetrievalResult) -> bool:
+    return retrieval.weak and config.WEB_ENABLED and not config.DEMO_MODE
 
 
 def _retrieve_meta(retrieval: RetrievalResult) -> RetrieveMeta:

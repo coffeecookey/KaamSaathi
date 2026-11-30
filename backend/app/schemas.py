@@ -94,6 +94,25 @@ class RetrieveMeta(BaseModel):
     rewrite_fallback: bool = False
 
 
+class WebResult(BaseModel):
+    """One kept, deduplicated web result from the UC-05 Tavily fallback."""
+
+    id: str
+    title: str
+    url: str
+    domain: str
+    content: str
+
+
+class WebSearchResult(BaseModel):
+    """Output of the UC-05 web search step: kept results plus whether the
+    Tavily call itself succeeded, for the meta_update event below."""
+
+    results: list[WebResult] = Field(default_factory=list)
+    used: bool = False
+    error: str | None = None
+
+
 class StepEvent(BaseModel):
     """SSE event carrying one pipeline step's debug meta. UC-04's retrieve
     step is the first to emit one; later steps (UC-05 onward) will add more."""
@@ -112,6 +131,15 @@ class MetaEvent(BaseModel):
     stt_language: str | None = None
     input_mode: Literal["voice", "text"] = "text"
     entities: Entities = Field(default_factory=Entities)
+
+
+class MetaUpdateEvent(BaseModel):
+    """Second meta event of a turn, sent only when the UC-05 web fallback
+    actually ran: whether Tavily succeeded, and its failure code if not."""
+
+    type: Literal["meta_update"] = "meta_update"
+    web_used: bool
+    web_error: str | None = None
 
 
 class ErrorEvent(BaseModel):

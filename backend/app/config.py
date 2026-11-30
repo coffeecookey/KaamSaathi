@@ -72,3 +72,12 @@ REWRITE_MAX_TOKENS = 60
 REWRITE_TEMPERATURE = 0
 REWRITE_HISTORY_TURNS = 2  # last 2 turns feed the rewrite prompt
 REWRITE_MAX_KEYWORDS = 25  # keywords longer than this fall back to the raw text
+
+# --- UC-05: web search fallback -----------------------------------------------
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
+WEB_ENABLED = bool(TAVILY_API_KEY)
+WEB_MAX_RESULTS = 3
+WEB_SEARCH_TIMEOUT_S = 6
+WEB_QUERY_MAX_CHARS = 400
+WEB_CONTENT_MIN_CHARS = 80
+WEB_CONTENT_MAX_CHARS = 1500

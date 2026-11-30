@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import config
-from app.core import chroma_store, embeddings, groq_client
+from app.core import chroma_store, embeddings, groq_client, tavily_client
 from app.main import app
 
 
@@ -107,6 +107,41 @@ class FakeGroq:
 def fake_groq(monkeypatch):
     fake = FakeGroq()
     monkeypatch.setattr(groq_client, "transcribe_audio", fake)
+    yield fake
+
+
+class FakeTavily:
+    """Swaps in for core.tavily_client.search. Call `.set(...)` to script
+    the next raw results, or `.fail_with(...)` to script an exception.
+    `.calls` records every (query, max_results) pair, so a test can assert
+    Tavily was -- or wasn't -- called (UC-05)."""
+
+    def __init__(self):
+        self._results: list[dict] = []
+        self._error: Exception | None = None
+        self.calls: list[tuple[str, int]] = []
+
+    def set(self, results: list[dict]) -> None:
+        self._results = results
+        self._error = None
+
+    def fail_with(self, error: Exception) -> None:
+        self._error = error
+
+    def __call__(self, query: str, max_results: int) -> list[dict]:
+        self.calls.append((query, max_results))
+        if self._error is not None:
+            raise self._error
+        return self._results
+
+
+@pytest.fixture
+def fake_tavily(monkeypatch):
+    """Enables WEB_ENABLED and swaps in a FakeTavily for tavily_client.search,
+    so UC-05 tests exercise the web fallback with no real network call."""
+    monkeypatch.setattr(config, "WEB_ENABLED", True)
+    fake = FakeTavily()
+    monkeypatch.setattr(tavily_client, "search", fake)
     yield fake
 
 

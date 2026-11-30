@@ -45,6 +45,12 @@ export type StepEvent = {
   meta: RetrieveMeta;
 };
 
+export type MetaUpdateEvent = {
+  type: "meta_update";
+  web_used: boolean;
+  web_error: string | null;
+};
+
 export type ErrorEvent = {
   type: "error";
   code: string;
@@ -56,7 +62,7 @@ export type DoneEvent = {
   type: "done";
 };
 
-export type ChatEvent = MetaEvent | StepEvent | ErrorEvent | DoneEvent;
+export type ChatEvent = MetaEvent | StepEvent | MetaUpdateEvent | ErrorEvent | DoneEvent;
 
 /** Recorder lifecycle as surfaced to MicButton/page.tsx. */
 export type RecorderState =
