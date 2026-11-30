@@ -13,11 +13,36 @@ export type ChatRequest = {
   history: HistoryTurn[];
 };
 
+export type Entities = {
+  model: string | null;
+  model_known: boolean;
+  error_code: string | null;
+  source: "turn" | "history" | "none";
+  where: Record<string, unknown> | null;
+  all_codes: string[];
+};
+
 export type MetaEvent = {
   type: "meta";
   transcript: string;
   stt_language: string | null;
   input_mode: "voice" | "text";
+  entities: Entities;
+};
+
+export type FilterUsed = "model+code" | "code" | "model" | "unfiltered_fallback" | "none";
+
+export type RetrieveMeta = {
+  keywords: string;
+  filter_used: FilterUsed;
+  best_sim: number;
+  rewrite_fallback: boolean;
+};
+
+export type StepEvent = {
+  type: "step";
+  step: "retrieve";
+  meta: RetrieveMeta;
 };
 
 export type ErrorEvent = {
@@ -31,7 +56,7 @@ export type DoneEvent = {
   type: "done";
 };
 
-export type ChatEvent = MetaEvent | ErrorEvent | DoneEvent;
+export type ChatEvent = MetaEvent | StepEvent | ErrorEvent | DoneEvent;
 
 /** Recorder lifecycle as surfaced to MicButton/page.tsx. */
 export type RecorderState =

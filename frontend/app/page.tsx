@@ -31,7 +31,13 @@ export default function ChatPage() {
     <main className="chat-page">
       <div className="messages">
         {messages.map((m) => (
-          <TranscriptBubble key={m.id} transcript={m.transcript} inputMode={m.inputMode} />
+          <TranscriptBubble
+            key={m.id}
+            transcript={m.transcript}
+            inputMode={m.inputMode}
+            entities={m.entities}
+            retrieveMeta={m.retrieveMeta}
+          />
         ))}
       </div>
 

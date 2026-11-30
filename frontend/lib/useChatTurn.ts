@@ -5,8 +5,15 @@ import { postChat } from "@/lib/api";
 import { COMPANY_DEFAULT } from "@/lib/config";
 import { t } from "@/lib/i18n";
 import { appendTurn, getHistory, getSessionId } from "@/lib/session";
+import type { Entities, RetrieveMeta } from "@/lib/types";
 
-export type TranscriptMessage = { id: string; transcript: string; inputMode: "voice" | "text" };
+export type TranscriptMessage = {
+  id: string;
+  transcript: string;
+  inputMode: "voice" | "text";
+  entities?: Entities;
+  retrieveMeta?: RetrieveMeta;
+};
 export type TurnError = { message: string; retryable: boolean };
 type TurnInput = { audio?: Blob; text?: string };
 
@@ -22,16 +29,27 @@ export function useChatTurn() {
     setLastInput(input);
     // Typed text is known up front, so it renders instantly; a voice turn's
     // transcript isn't known until the `meta` event comes back from STT.
-    if (input.text) {
-      setMessages((m) => [...m, { id: crypto.randomUUID(), transcript: input.text!.trim(), inputMode: "text" }]);
+    // Either way, entities arrive on `meta` and are attached once there.
+    const textMessageId = input.text ? crypto.randomUUID() : null;
+    let currentMessageId = textMessageId;
+    if (textMessageId) {
+      setMessages((m) => [...m, { id: textMessageId, transcript: input.text!.trim(), inputMode: "text" }]);
     }
     try {
       for await (const event of postChat({ ...input, session_id: getSessionId(), company: COMPANY_DEFAULT, history: getHistory() })) {
         if (event.type === "meta") {
           appendTurn({ role: "technician", text: event.transcript });
           if (event.input_mode === "voice") {
-            setMessages((m) => [...m, { id: crypto.randomUUID(), transcript: event.transcript, inputMode: "voice" }]);
+            currentMessageId = crypto.randomUUID();
+            setMessages((m) => [
+              ...m,
+              { id: currentMessageId!, transcript: event.transcript, inputMode: "voice", entities: event.entities },
+            ]);
+          } else if (currentMessageId) {
+            setMessages((m) => m.map((msg) => (msg.id === currentMessageId ? { ...msg, entities: event.entities } : msg)));
           }
+        } else if (event.type === "step" && currentMessageId) {
+          setMessages((m) => m.map((msg) => (msg.id === currentMessageId ? { ...msg, retrieveMeta: event.meta } : msg)));
         } else if (event.type === "error") {
           setError({ message: event.message, retryable: event.retryable });
         }

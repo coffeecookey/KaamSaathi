@@ -33,8 +33,14 @@ def test_valid_audio_emits_meta_with_transcript(client, fake_groq):
     response = client.post("/chat", data=FORM, files=files)
     assert response.status_code == 200
     events = read_sse(response.text)
-    assert events[0] == {"event": "meta", "type": "meta", "transcript": "AC mein E4 error aa raha hai",
-                          "stt_language": "hi", "input_mode": "voice"}
+    assert events[0] == {
+        "event": "meta", "type": "meta", "transcript": "AC mein E4 error aa raha hai",
+        "stt_language": "hi", "input_mode": "voice",
+        "entities": {
+            "model": None, "model_known": False, "error_code": "E4",
+            "source": "turn", "where": {"ec_E4": True}, "all_codes": ["E4"],
+        },
+    }
 
 
 def test_empty_transcript_emits_error_and_no_meta(client, fake_groq):

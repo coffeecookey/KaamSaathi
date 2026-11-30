@@ -7,6 +7,7 @@ from fastapi import APIRouter, Form, UploadFile
 from fastapi.responses import StreamingResponse
 
 from app import config
+from app.core import chroma_store
 from app.core.errors import AppError
 from app.core.text_norm import normalise
 from app.pipeline.orchestrator import run_chat_turn
@@ -64,6 +65,7 @@ def _validate_text(stripped_text: str | None) -> str:
 def _validate_company(company: str) -> str:
     if not re.match(config.COMPANY_SLUG_REGEX, company):
         raise AppError("INVALID_COMPANY", 400, "error.INVALID_COMPANY")
+    chroma_store.get_collection(company)  # raises UNKNOWN_COMPANY before streaming starts
     return company
 
 

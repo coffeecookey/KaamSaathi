@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.core import embeddings
 from app.core.errors import AppError
 from app.core.messages import t
 from app.routes.chat import router as chat_router
@@ -24,6 +25,13 @@ app.include_router(chat_router)
 async def handle_app_error(_request: Request, error: AppError) -> JSONResponse:
     message = t(error.message_key, **error.vars)
     return JSONResponse(status_code=error.http_status, content={"code": error.code, "message": message})
+
+
+@app.on_event("startup")
+async def warm_embedder() -> None:
+    """Load the e5 embedding model once at startup so the first retrieval
+    isn't slowed down by a cold load (UC-04)."""
+    embeddings.warm()
 
 
 @app.get("/health")

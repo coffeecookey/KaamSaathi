@@ -9,5 +9,7 @@
   "error.EMPTY_TRANSCRIPT": "Couldn't hear that clearly. Speak again or type.",
   "error.STT_FAILED": "Couldn't convert speech to text. Speak again or type.",
   "error.RATE_LIMITED": "Server is busy. Try again in {wait_s} seconds.",
-  "error.STT_UNAVAILABLE": "Voice is off in demo mode. Tap a demo question below or type."
+  "error.STT_UNAVAILABLE": "Voice is off in demo mode. Tap a demo question below or type.",
+  "error.UNKNOWN_COMPANY": "No manual found for this company. Upload a manual first.",
+  "error.INDEX_UNAVAILABLE": "The manual index could not be loaded. Tell your admin."
 }

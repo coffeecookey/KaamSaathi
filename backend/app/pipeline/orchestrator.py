@@ -7,15 +7,25 @@ from app.core.errors import AppError
 from app.core.messages import t
 from app.core.sse import format_event
 from app.pipeline import stt
-from app.schemas import ChatRequest, DoneEvent, ErrorEvent, MetaEvent
+from app.pipeline.extract import extract_entities
+from app.pipeline.retrieve import retrieve_chunks
+from app.schemas import (
+    ChatRequest,
+    DoneEvent,
+    ErrorEvent,
+    MetaEvent,
+    RetrievalResult,
+    RetrieveMeta,
+    StepEvent,
+)
 
 
 async def run_chat_turn(
     request: ChatRequest, audio_bytes: bytes | None, audio_mime: str | None
 ) -> AsyncIterator[str]:
-    """Yield SSE chunks for one turn: a `meta` event with the transcript,
-    then (not yet implemented) the retrieval/draft/verify pipeline from
-    UC-03 onward, then `done`."""
+    """Yield SSE chunks for one turn: a `meta` event with the transcript and
+    its extracted entities (UC-03), a `step` event with the UC-04 retrieval
+    debug meta, then (not yet implemented) draft/verify/safety, then `done`."""
     try:
         transcript, language = _resolve_transcript(request, audio_bytes, audio_mime)
     except AppError as error:
@@ -23,9 +33,31 @@ async def run_chat_turn(
         return
 
     input_mode = "voice" if audio_bytes is not None else "text"
-    yield format_event(MetaEvent(transcript=transcript, stt_language=language, input_mode=input_mode))
-    # UC-03 onward (extract/retrieve/draft/verify/safety) is out of scope here.
+    # known_models should come from the company's Chroma collection metadata
+    # (UC-14), which isn't implemented yet; an empty list just means every
+    # model candidate comes back model_known=False until ingest exists.
+    entities = extract_entities(transcript, request.history, known_models=[])
+    yield format_event(
+        MetaEvent(transcript=transcript, stt_language=language, input_mode=input_mode, entities=entities)
+    )
+
+    try:
+        retrieval = retrieve_chunks(transcript, request.history, entities, request.company)
+    except AppError as error:
+        yield format_event(_error_event(error))
+        return
+    yield format_event(StepEvent(step="retrieve", meta=_retrieve_meta(retrieval)))
+    # UC-05 onward (web fallback/draft/verify/safety) is out of scope here.
     yield format_event(DoneEvent())
+
+
+def _retrieve_meta(retrieval: RetrievalResult) -> RetrieveMeta:
+    return RetrieveMeta(
+        keywords=retrieval.keywords,
+        filter_used=retrieval.filter_used,
+        best_sim=retrieval.best_sim,
+        rewrite_fallback=retrieval.rewrite_fallback,
+    )
 
 
 def _resolve_transcript(

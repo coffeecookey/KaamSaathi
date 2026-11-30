@@ -1,12 +1,14 @@
 # Shared test fixtures: a FastAPI test client, a fake Groq transcription
-# backend, and an SSE line reader. No test here touches the network.
+# backend, a fake e5 embedder + throwaway Chroma dir, and an SSE line
+# reader. No test here touches the network.
 import json
+import math
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app import config
-from app.core import groq_client
+from app.core import chroma_store, embeddings, groq_client
 from app.main import app
 
 
@@ -15,6 +17,69 @@ def not_demo_mode(monkeypatch):
     """Tests run with no GROQ_API_KEY, which would otherwise force
     DEMO_MODE on; default it off so voice tests exercise the real path."""
     monkeypatch.setattr(config, "DEMO_MODE", False)
+
+
+# UC-04: primary tags are weighted far above secondary ones, so two chunks
+# that share only an error code still score a high cosine similarity even
+# if their surrounding words differ -- mimicking a real e5 match.
+_VOCAB_PRIMARY = ["e1", "e4", "e99"]
+_VOCAB_SECONDARY = ["filter", "fan", "sensor", "gas", "cooling"]
+
+
+def fake_embed_query(text: str) -> list[float]:
+    """Deterministic stand-in for the real e5 model, so retrieval tests get
+    predictable similarity scores without loading a real model."""
+    lowered = text.lower()
+    vector = [5.0 if tag in lowered else 0.0 for tag in _VOCAB_PRIMARY]
+    vector += [1.0 if tag in lowered else 0.0 for tag in _VOCAB_SECONDARY]
+    norm = math.sqrt(sum(v * v for v in vector)) or 1.0
+    return [v / norm for v in vector]
+
+
+DEMO_E4_CHUNK = {
+    "id": "demo-e4-1",
+    "text": "E4 means the indoor fan sensor has failed. Clean the filter and check the sensor wiring.",
+    "metadata": {"ec_E4": True, "manual_name": "demo-manual.pdf", "page": 12, "section": "4.2"},
+}
+
+
+def seed_company(company: str, chunks: list[dict]) -> None:
+    """Create (or replace) company_<slug>'s Chroma collection with the given
+    {id, text, metadata} rows, embedded with the fake e5 stand-in."""
+    client = chroma_store._client()
+    name = f"{config.CHROMA_COLLECTION_PREFIX}{company}"
+    if name in {c.name for c in client.list_collections()}:
+        client.delete_collection(name)
+    collection = client.create_collection(name, metadata={"hnsw:space": "cosine"})
+    if chunks:
+        collection.add(
+            ids=[c["id"] for c in chunks],
+            embeddings=[fake_embed_query(c["text"]) for c in chunks],
+            documents=[c["text"] for c in chunks],
+            metadatas=[c["metadata"] for c in chunks],
+        )
+
+
+@pytest.fixture(autouse=True)
+def tmp_chroma(monkeypatch, tmp_path):
+    """Points chroma_store/embeddings at a throwaway Chroma dir and the fake
+    embedder, seeded with one E4 chunk for company_demo so the UC-01/02/03
+    tests (which don't exercise retrieval) still get a normal response.
+    Yields `seed_company` so a test can reseed a company with its own
+    chunks (e.g. an empty collection, or one with no matching chunks)."""
+    monkeypatch.setattr(config, "CHROMA_DIR", str(tmp_path / "chroma_db"))
+    chroma_store._client.cache_clear()
+    monkeypatch.setattr(embeddings, "embed_query", fake_embed_query)
+    seed_company("demo", [DEMO_E4_CHUNK])
+    yield seed_company
+    chroma_store._client.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def fake_rewrite(monkeypatch):
+    """Rewrite falls back to the raw text by default, with no network call;
+    a test can monkeypatch groq_client.rewrite_keywords for other cases."""
+    monkeypatch.setattr(groq_client, "rewrite_keywords", lambda *_args, **_kwargs: None)
 
 
 class FakeGroq:

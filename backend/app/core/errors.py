@@ -29,4 +29,6 @@ ERROR_CATALOGUE: dict[str, tuple[int, bool]] = {
     "STT_FAILED": (200, True),
     "RATE_LIMITED": (200, True),
     "STT_UNAVAILABLE": (200, False),
+    "UNKNOWN_COMPANY": (404, False),
+    "INDEX_UNAVAILABLE": (200, False),
 }

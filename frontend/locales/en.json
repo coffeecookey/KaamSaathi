@@ -7,6 +7,8 @@
   "chat.mic.busy": "Please wait for the current answer to finish.",
   "chat.input.placeholder": "Type your question",
   "chat.input.counter": "{count}/{max}",
+  "chat.chip.model": "Model: {value}",
+  "chat.chip.error": "Error: {value}",
   "chat.network.offline": "No network. Check your connection and send again.",
   "chat.retry": "Retry",
   "error.AUDIO_TOO_LARGE": "Recording is too long. Keep it under 30 seconds.",

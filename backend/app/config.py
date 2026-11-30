@@ -1,6 +1,7 @@
 # App-wide constants and environment-derived flags. Every threshold, limit and
 # model name used by the pipeline lives here so no other file hardcodes one.
 import os
+from pathlib import Path
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
@@ -48,3 +49,26 @@ COMPANY_SLUG_REGEX = r"^[a-z0-9][a-z0-9_]{0,38}[a-z0-9]$"
 COMPANY_DEFAULT = "demo"
 HISTORY_MAX_TURNS = 6
 HISTORY_MAX_CHARS = 4000
+
+# --- UC-03: entity extraction -------------------------------------------------
+MODEL_FUZZY_MATCH_RATIO = 85  # rapidfuzz.fuzz.ratio cutoff for a "known" model
+ERROR_CODE_TRIGGER_WINDOW_CHARS = 15  # how close a trigger word must be to a code
+MODEL_TOKEN_MIN_LEN = 5
+MODEL_TOKEN_MAX_LEN = 20
+
+# --- UC-04: retrieve manual chunks --------------------------------------------
+EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
+CHROMA_DIR = str(Path(__file__).resolve().parent.parent.parent / "data" / "chroma_db")
+CHROMA_COLLECTION_PREFIX = "company_"
+TOP_K = 5
+MIN_CHUNK_SIM = 0.70
+WEAK_SIM_THRESHOLD = 0.80
+
+# Not named by the spec, which only says "the small Groq model"; picked for
+# low latency since rewrite must stay under the 700ms p50 budget.
+GROQ_REWRITE_MODEL = "llama-3.1-8b-instant"
+REWRITE_TIMEOUT_S = 20
+REWRITE_MAX_TOKENS = 60
+REWRITE_TEMPERATURE = 0
+REWRITE_HISTORY_TURNS = 2  # last 2 turns feed the rewrite prompt
+REWRITE_MAX_KEYWORDS = 25  # keywords longer than this fall back to the raw text

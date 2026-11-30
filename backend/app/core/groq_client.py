@@ -1,5 +1,8 @@
 # Thin wrapper around the Groq SDK. Pipeline code never imports `groq`
-# directly, so tests can monkeypatch `transcribe_audio` with a fake.
+# directly, so tests can monkeypatch `transcribe_audio`/`rewrite_keywords`
+# with fakes.
+import json
+import logging
 import time
 from dataclasses import dataclass
 from functools import lru_cache
@@ -8,6 +11,8 @@ import groq
 
 from app import config
 from app.core.errors import AppError
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -55,6 +60,52 @@ def transcribe_audio(audio_bytes: bytes, filename: str) -> GroqTranscription:
     probs = [s.get("no_speech_prob") for s in segments if s.get("no_speech_prob") is not None]
     avg_prob = sum(probs) / len(probs) if probs else None
     return GroqTranscription(text=raw.get("text", ""), language=raw.get("language"), avg_no_speech_prob=avg_prob)
+
+
+def rewrite_keywords(system_prompt: str, user_prompt: str) -> str | None:
+    """Ask GROQ_REWRITE_MODEL for English search keywords in JSON mode,
+    retrying once on a 5xx. Returns None (caller falls back to raw text) on
+    any failure, per UC-04 -- rewrite is never allowed to break the turn."""
+    try:
+        return _parse_keywords(_call_rewrite(system_prompt, user_prompt))
+    except groq.APIStatusError as exc:
+        if exc.status_code < 500:
+            logger.warning("rewrite call failed with %s", exc.status_code)
+            return None
+        return _retry_rewrite_once(system_prompt, user_prompt)
+    except Exception:
+        logger.exception("rewrite call failed")
+        return None
+
+
+def _retry_rewrite_once(system_prompt: str, user_prompt: str) -> str | None:
+    try:
+        return _parse_keywords(_call_rewrite(system_prompt, user_prompt))
+    except Exception:
+        logger.exception("rewrite retry failed")
+        return None
+
+
+def _call_rewrite(system_prompt: str, user_prompt: str) -> str:
+    response = _client().chat.completions.create(
+        model=config.GROQ_REWRITE_MODEL,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        response_format={"type": "json_object"},
+        temperature=config.REWRITE_TEMPERATURE,
+        max_tokens=config.REWRITE_MAX_TOKENS,
+        timeout=config.REWRITE_TIMEOUT_S,
+    )
+    return response.choices[0].message.content
+
+
+def _parse_keywords(raw: str) -> str:
+    keywords = json.loads(raw)["keywords"]
+    if not isinstance(keywords, str):
+        raise ValueError("keywords must be a string")
+    return keywords
 
 
 def _retry_after(exc: groq.RateLimitError) -> float:

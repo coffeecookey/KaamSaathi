@@ -38,6 +38,30 @@ body {
   color: #fff;
 }
 
+.bubble__chips {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-size: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.bubble__debug {
+  margin-top: 0.375rem;
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.bubble__debug summary {
+  cursor: pointer;
+}
+
 .composer {
   display: flex;
   align-items: center;

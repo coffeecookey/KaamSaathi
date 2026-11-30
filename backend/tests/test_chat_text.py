@@ -9,14 +9,21 @@ FORM = {"session_id": "11111111-1111-4111-8111-111111111111", "company": "demo",
 def test_text_only_turn_skips_stt_and_echoes_trimmed_text(client):
     response = client.post("/chat", data={**FORM, "text": "  AC mein E4 error hai  "})
     events = read_sse(response.text)
-    assert events[0] == {"event": "meta", "type": "meta", "transcript": "AC mein E4 error hai",
-                          "stt_language": None, "input_mode": "text"}
+    assert events[0] == {
+        "event": "meta", "type": "meta", "transcript": "AC mein E4 error hai",
+        "stt_language": None, "input_mode": "text",
+        "entities": {
+            "model": None, "model_known": False, "error_code": "E4",
+            "source": "turn", "where": {"ec_E4": True}, "all_codes": ["E4"],
+        },
+    }
 
 
 def test_devanagari_text_is_passed_through_unchanged(client):
     response = client.post("/chat", data={**FORM, "text": "एसी में ई4 एरर"})
     events = read_sse(response.text)
     assert events[0]["transcript"] == "एसी में ई4 एरर"
+    assert events[0]["entities"]["error_code"] == "E4"
 
 
 def test_whitespace_only_text_returns_empty_input(client):
