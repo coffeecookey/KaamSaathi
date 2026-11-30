@@ -1,8 +1,10 @@
 // Hook backing the chat page: sends one turn via postChat, turns SSE
 // events into renderable per-message state (UC-08), remembers the last
 // input for retry, and records each turn (UC-10) in session history.
+import { useRouter } from "next/navigation";
 import { Dispatch, SetStateAction, useState } from "react";
 import { postChat } from "@/lib/api";
+import { clearAuth } from "@/lib/auth";
 import { COMPANY_DEFAULT, INITIAL_DEMO_MODE_GUESS } from "@/lib/config";
 import { t } from "@/lib/i18n";
 import { appendTurn, clearSession, getHistory, getSessionId } from "@/lib/session";
@@ -128,6 +130,7 @@ function applyTurnEvent(
 }
 
 export function useChatTurn(company: string = COMPANY_DEFAULT) {
+  const router = useRouter();
   const [messages, setMessages] = useState<TranscriptMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<TurnError | null>(null);
@@ -149,6 +152,13 @@ export function useChatTurn(company: string = COMPANY_DEFAULT) {
     try {
       for await (const event of postChat({ ...input, session_id: getSessionId(), company, history: getHistory() })) {
         currentId = applyEvent(event, currentId, setMessages, languageById, demoEntryById, setDemoMode);
+        // An expired or revoked token should sign the technician out rather
+        // than leave them retrying a toast that can never succeed.
+        if (event.type === "error" && event.code === "UNAUTHORIZED") {
+          clearAuth();
+          router.replace("/login");
+          return;
+        }
         if (event.type === "error") setError({ message: event.message, retryable: event.retryable });
         if (event.type === "error" || event.type === "done") endedCleanly = true;
       }

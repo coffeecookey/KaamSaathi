@@ -4,16 +4,17 @@ import json
 import logging
 import re
 
-from fastapi import APIRouter, Form, UploadFile
+from fastapi import APIRouter, Depends, Form, UploadFile
 from fastapi.responses import StreamingResponse
 
 from app import config
 from app.core import chroma_store, demo_mode
+from app.core.auth import require_technician
 from app.core.errors import AppError
 from app.core.sse import stream_with_heartbeat
 from app.core.text_norm import normalise
 from app.pipeline.orchestrator import run_chat_turn
-from app.schemas import ChatRequest, HistoryTurn
+from app.schemas import ChatRequest, HistoryTurn, Technician
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +28,10 @@ async def chat(
     text: str | None = Form(None),
     history: str = Form("[]"),
     audio: UploadFile | None = None,
+    technician: Technician = Depends(require_technician),
 ):
-    """Validate one turn's inputs and stream the orchestrator's SSE events."""
+    """Validate one turn's inputs and stream the orchestrator's SSE events.
+    Requires a signed-in technician; their profile supplies the language hint."""
     audio_bytes, audio_mime = await _read_audio(audio)
     stripped_text = text.strip() if text else None
     if audio_bytes and stripped_text:
@@ -41,6 +44,7 @@ async def chat(
         company=_validate_company(company),
         text=stripped_text,
         history=_parse_history(history),
+        preferred_language=technician.preferred_language,
     )
     pipeline = (
         demo_mode.run_demo_turn(request.session_id, request.text, request.history, audio_bytes is not None)

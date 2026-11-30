@@ -28,7 +28,12 @@ def _client() -> groq.Groq:
 
 
 def _call_whisper(audio_bytes: bytes, filename: str) -> dict:
-    response = _client().audio.transcriptions.create(
+    # Whisper's /translations endpoint always outputs English text, whatever
+    # language the technician spoke -- this sidesteps Whisper's Hindi/Urdu
+    # language-ID confusion, which otherwise sometimes returns Urdu script
+    # for Hindi speech. It takes no `language` param: the source is always
+    # auto-detected and the target is always English.
+    response = _client().audio.translations.create(
         model=config.STT_MODEL,
         file=(filename, audio_bytes),
         response_format="verbose_json",
@@ -39,8 +44,9 @@ def _call_whisper(audio_bytes: bytes, filename: str) -> dict:
     return response.model_dump() if hasattr(response, "model_dump") else dict(response)
 
 def transcribe_audio(audio_bytes: bytes, filename: str) -> GroqTranscription:
-    """Call Groq Whisper on `audio_bytes`, retrying once on a 429 after a
-    short wait. Raises AppError(RATE_LIMITED | STT_FAILED) on failure."""
+    """Call Groq Whisper's translate task on `audio_bytes` so the transcript
+    is always English, retrying once on a 429 after a short wait. Raises
+    AppError(RATE_LIMITED | STT_FAILED) on failure."""
     try:
         raw = _call_whisper(audio_bytes, filename)
     except groq.RateLimitError as exc:

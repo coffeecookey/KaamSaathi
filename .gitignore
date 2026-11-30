@@ -9,3 +9,7 @@ node_modules/
 
 .env
 .env.local
+
+# Accounts DB: password hashes and session tokens never go in git.
+# (data/chroma_db is committed on purpose and must stay out of this file.)
+data/users.db*

@@ -681,3 +681,202 @@ h1 {
   color: var(--accent-dark);
   font-weight: 700;
 }
+
+/* Accounts: signup, login, onboarding, profile ---------------------------- */
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  gap: 1rem;
+  max-width: 480px;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+.auth-page h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.auth-page__subtitle {
+  margin: -0.5rem 0 0;
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+}
+
+.auth-page__switch {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--ink-dim);
+}
+
+.auth-page__switch a {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.auth-page__demo {
+  align-self: center;
+}
+
+/* Inline per-field validation; the rest of the app uses page-level toasts. */
+.auth-field__error {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--danger-ink);
+}
+
+.upload-form__field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.upload-form__field select {
+  min-height: 48px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--surface-sunken);
+}
+
+.language-picker {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.language-picker legend {
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-dim);
+}
+
+.language-picker__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+
+.language-picker__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Pill-shaped checkboxes, sized for gloved hands like the demo chips. */
+.language-picker__option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.language-picker__option:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.language-picker__option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.profile__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.5rem 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.profile__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile__row:last-child {
+  border-bottom: none;
+}
+
+.profile__row dt {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-dim);
+}
+
+.profile__row dd {
+  margin: 0;
+  text-align: right;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.profile__edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.profile__actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.profile__actions a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.profile-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  max-width: 7rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.profile-link:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}

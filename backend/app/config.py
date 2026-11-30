@@ -141,6 +141,30 @@ CLAIM_MIN_CHARS = 10
 CLAIM_MAX_CHARS = 500
 CHECK_MANUAL_CANDIDATES = 3
 
+# --- accounts: signup, login, onboarding, profile -----------------------------
+# Not in the spec: the spec has no auth (it says "exactly three routes" and
+# "the backend is stateless"). See login.md for the deviations. SUPPORTED_LANGUAGES
+# is the one exception -- it codifies the Part 0 "Language tags" list.
+USERS_DB_PATH = str(Path(__file__).resolve().parent.parent.parent / "data" / "users.db")
+EMAIL_MAX_CHARS = 254  # RFC 5321 practical maximum
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$"
+PASSWORD_MIN_CHARS = 8
+PASSWORD_MAX_CHARS = 128  # bounds the PBKDF2 work a caller can force on the server
+PBKDF2_ITERATIONS = 200_000
+PBKDF2_SALT_BYTES = 16
+SESSION_TOKEN_BYTES = 32  # 256 bits of secrets.token_urlsafe entropy
+SESSION_TTL_DAYS = 30
+NAME_MAX_CHARS = 60
+AGE_MIN = 16
+AGE_MAX = 80
+OTHER_LANGUAGES_MAX = 5
+SUPPORTED_LANGUAGES = ["hi", "hi-Latn", "en", "bn", "ta", "te", "mr", "kn", "ml", "gu", "pa", "or", "other"]
+# Seeded at startup so a judge can reach the demo with no signup (Appendix H.3 item 1).
+DEMO_TECHNICIAN_EMAIL = "demo@kaamsaathi.in"
+DEMO_TECHNICIAN_PASSWORD = "demo1234"
+DEMO_TECHNICIAN_NAME = "Demo Technician"
+DEMO_TECHNICIAN_LANGUAGE = "hi-Latn"
+
 # --- UC-16: DEMO_MODE without GROQ_API_KEY -------------------------------------
 DEMO_CACHE_PATH = str(Path(__file__).resolve().parent.parent.parent / "data" / "demo_cache.json")
 DEMO_MATCH_MIN = 85  # rapidfuzz token_set_ratio needed to replay a cached answer

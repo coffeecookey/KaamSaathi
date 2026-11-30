@@ -46,3 +46,25 @@ export const COMPANY_SLUG_PATTERN = /^[a-z0-9][a-z0-9_]{0,38}[a-z0-9]$/;
 export const MODEL_NUMBER_PATTERN = /^[A-Za-z0-9-/]{3,20}$/;
 export const MANUAL_NAME_MAX_CHARS = 80;
 export const INGEST_CLIENT_TIMEOUT_S = 120;
+
+// --- accounts: signup, login, onboarding, profile ------------------------
+// Mirrors the "accounts" block in backend/app/config.py. Not in the spec;
+// see login.md for why this feature extends it.
+export const EMAIL_PATTERN = /^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$/;
+export const EMAIL_MAX_CHARS = 254;
+export const PASSWORD_MIN_CHARS = 8;
+export const PASSWORD_MAX_CHARS = 128;
+export const NAME_MAX_CHARS = 60;
+export const AGE_MIN = 16;
+export const AGE_MAX = 80;
+export const OTHER_LANGUAGES_MAX = 5;
+export const AUTH_CLIENT_TIMEOUT_S = 15;
+
+// localStorage, not sessionStorage: a login should survive closing a tab.
+export const AUTH_TOKEN_KEY = "ks_auth_token";
+export const AUTH_PROFILE_KEY = "ks_auth_profile";
+
+// The seeded backend demo account, offered as one tap on the login page so a
+// fresh clone with no .env still reaches the demo quickly (Appendix H.3).
+export const DEMO_LOGIN_EMAIL = "demo@kaamsaathi.in";
+export const DEMO_LOGIN_PASSWORD = "demo1234";

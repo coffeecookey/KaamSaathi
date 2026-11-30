@@ -33,11 +33,16 @@ def build_sources(chunks: list[Chunk], web_results: list[WebResult]) -> list[Lab
     return sources
 
 
-def draft_steps(question: str, history: list[HistoryTurn], sources: list[LabeledSource]) -> DraftResult:
+def draft_steps(
+    question: str,
+    history: list[HistoryTurn],
+    sources: list[LabeledSource],
+    preferred_language: str | None = None,
+) -> DraftResult:
     """Ask GROQ_DRAFT_MODEL for up to 3 cited candidate steps. Retries once
     on invalid JSON with an added instruction; raises AppError(LLM_FAILED)
     if both attempts fail to parse (UC-06)."""
-    user_prompt = _build_user_prompt(question, history, sources)
+    user_prompt = _build_user_prompt(question, history, sources, preferred_language)
     result = _try_parse(groq_client.draft_completion(_SYSTEM_PROMPT, user_prompt))
     if result is not None:
         return result
@@ -71,8 +76,20 @@ def _truncate_step_text(text: str) -> str:
     return cut.rstrip() + "…"
 
 
-def _build_user_prompt(question: str, history: list[HistoryTurn], sources: list[LabeledSource]) -> str:
+def _build_user_prompt(
+    question: str,
+    history: list[HistoryTurn],
+    sources: list[LabeledSource],
+    preferred_language: str | None = None,
+) -> str:
     lines = [f"Technician's latest message: {question}"]
+    # Only a tiebreaker: draft.txt's rule that the reply follows the LATEST
+    # message's language must keep winning, so mid-session switching works.
+    if preferred_language:
+        lines.append(
+            "Technician's preferred language (use ONLY if the latest message's "
+            f"language is unclear): {preferred_language}"
+        )
     recent = _history_text(history)
     if recent:
         lines.append(f"Recent turns:\n{recent}")

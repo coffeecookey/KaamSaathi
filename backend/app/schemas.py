@@ -8,6 +8,10 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+# The Part 0 "Language tags" list: the languages a step can be written in.
+LangTag = Literal["hi", "hi-Latn", "en", "bn", "ta", "te", "mr", "kn", "ml", "gu", "pa", "or", "other"]
+
+
 class HistoryTurn(BaseModel):
     """One prior turn of the conversation, as sent back by the client.
     `outcome` is set on assistant turns only; UC-11 reads the last one to
@@ -20,12 +24,15 @@ class HistoryTurn(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    """Validated form fields for POST /chat, after multipart parsing."""
+    """Validated form fields for POST /chat, after multipart parsing.
+    `preferred_language` comes from the signed-in technician's profile and is
+    only a hint to the draft LLM; the reply still follows the latest message."""
 
     session_id: str
     company: str = "demo"
     text: str | None = None
     history: list[HistoryTurn] = Field(default_factory=list)
+    preferred_language: LangTag | None = None
 
 
 class TranscribeResult(BaseModel):
@@ -455,3 +462,62 @@ class DemoCache(BaseModel):
     index_built_at: str | None = None
     company: str = "demo"
     entries: list[DemoCacheEntry] = Field(default_factory=list)
+
+
+# --- accounts: signup, login, onboarding, profile -----------------------------
+# Not in Appendix C; see login.md. Mirrored in frontend/lib/types.ts.
+
+
+class SignupRequest(BaseModel):
+    """JSON body of POST /auth/signup."""
+
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    """JSON body of POST /auth/login."""
+
+    email: str
+    password: str
+
+
+class ProfileUpdateRequest(BaseModel):
+    """JSON body of PUT /auth/me: the onboarding answers. Validated in the
+    route against the name/age/language limits in config.py."""
+
+    name: str
+    age: int
+    preferred_language: LangTag
+    other_languages: list[LangTag] = Field(default_factory=list)
+
+
+class Technician(BaseModel):
+    """One technician as the client may see them. Deliberately has no
+    password_hash field, so a hash can never leak into a response."""
+
+    id: str
+    email: str
+    name: str | None = None
+    age: int | None = None
+    preferred_language: LangTag | None = None
+    other_languages: list[LangTag] = Field(default_factory=list)
+    onboarded: bool = False
+
+
+class AuthResponse(BaseModel):
+    """Body of POST /auth/signup and /auth/login: the session token plus the
+    profile, so the client needs no second call to decide where to go next."""
+
+    token: str
+    expires_at: str
+    technician: Technician
+    demo_mode: bool
+
+
+class LogoutResponse(BaseModel):
+    """Body of POST /auth/logout. `ok` is true even for an already-revoked
+    token, so a stale client can always reach a clean logged-out state."""
+
+    ok: bool
+    demo_mode: bool

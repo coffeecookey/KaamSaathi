@@ -6,7 +6,7 @@ Rules for any coding agent (Claude Code, Cursor, Codex, Copilot) working here. R
 
 KaamSaathi is a voice-first copilot for Indian AC repair technicians: one cited step from the manual per turn, or an honest refusal. Solo hackathon build, about 4 hours.
 
-- **Spec is the source of truth:** `docs/kaamsaathi-mvp-spec.md`. Check the use case (UC-xx) and appendix before you build something. Do not invent endpoints, fields, files or constants that the spec does not list.
+- **Spec is the source of truth:** `kaamsaathi-mvp-spec.md` (repo root). Check the use case (UC-xx) and appendix before you build something. Do not invent endpoints, fields, files or constants that the spec does not list.
 - **Stack:** FastAPI + Pydantic v2 (Python 3.11) in `backend/`; Next.js + React + TypeScript (Node 20) in `frontend/`; Chroma + `multilingual-e5-small` for retrieval; Groq for STT and LLMs; Tavily for web search.
 - **File tree:** follow Part 1 of the spec exactly. Put code in the file the tree names. Ask before adding a new top-level folder.
 

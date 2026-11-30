@@ -103,7 +103,7 @@ def _draft_turn(
         return None, []
 
     try:
-        draft_result = draft.draft_steps(transcript, request.history, sources)
+        draft_result = draft.draft_steps(transcript, request.history, sources, request.preferred_language)
     except AppError as error:
         yield format_event("error", _error_event(ctx, error))
         return None, []

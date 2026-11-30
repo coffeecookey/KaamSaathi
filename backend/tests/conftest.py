@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import config
-from app.core import chroma_store, demo_mode, embeddings, groq_client, tavily_client
+from app.core import chroma_store, demo_mode, embeddings, groq_client, tavily_client, user_store
 from app.main import app
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
@@ -117,6 +117,17 @@ def tmp_chroma(monkeypatch, tmp_path):
     seed_company("demo", [DEMO_E4_CHUNK])
     yield seed_company
     chroma_store._client.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def tmp_users(monkeypatch, tmp_path):
+    """Points user_store at a throwaway SQLite file, so account tests never
+    touch data/users.db and each test starts with no technicians."""
+    monkeypatch.setattr(config, "USERS_DB_PATH", str(tmp_path / "users.db"))
+    user_store._connect.cache_clear()
+    user_store.init_db()
+    yield
+    user_store._connect.cache_clear()
 
 
 @pytest.fixture(autouse=True)
@@ -231,9 +242,23 @@ def fake_tavily(monkeypatch):
     yield fake
 
 
+TEST_TECHNICIAN = {"email": "tech@example.com", "password": "password1"}
+
+
 @pytest.fixture
-def client():
+def anon_client():
+    """A client with no session token, for the signup/login routes and for
+    checking that /chat refuses an unauthenticated turn."""
     return TestClient(app)
+
+
+@pytest.fixture
+def client(anon_client):
+    """A client signed in as a test technician, so every /chat test can post a
+    turn without doing the signup dance itself."""
+    response = anon_client.post("/auth/signup", json=TEST_TECHNICIAN)
+    anon_client.headers["Authorization"] = f"Bearer {response.json()['token']}"
+    return anon_client
 
 
 def read_sse(response_text: str) -> list[dict]:

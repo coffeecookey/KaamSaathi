@@ -173,3 +173,66 @@ export type IngestResponse = {
   took_ms: number;
   demo_mode: boolean;
 };
+
+// --- accounts: signup, login, onboarding, profile ------------------------
+
+/** The Part 0 "Language tags": the languages a step can be written in. */
+export type LangTag =
+  | "hi"
+  | "hi-Latn"
+  | "en"
+  | "bn"
+  | "ta"
+  | "te"
+  | "mr"
+  | "kn"
+  | "ml"
+  | "gu"
+  | "pa"
+  | "or"
+  | "other";
+
+export const LANG_TAGS: LangTag[] = [
+  "hi",
+  "hi-Latn",
+  "en",
+  "bn",
+  "ta",
+  "te",
+  "mr",
+  "kn",
+  "ml",
+  "gu",
+  "pa",
+  "or",
+  "other",
+];
+
+export type Technician = {
+  id: string;
+  email: string;
+  name: string | null;
+  age: number | null;
+  preferred_language: LangTag | null;
+  other_languages: LangTag[];
+  onboarded: boolean;
+};
+
+export type AuthResponse = {
+  token: string;
+  expires_at: string;
+  technician: Technician;
+  demo_mode: boolean;
+};
+
+export type Credentials = {
+  email: string;
+  password: string;
+};
+
+export type ProfileUpdateInput = {
+  name: string;
+  age: number;
+  preferred_language: LangTag;
+  other_languages: LangTag[];
+};

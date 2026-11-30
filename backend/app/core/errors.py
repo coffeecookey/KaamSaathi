@@ -45,4 +45,14 @@ ERROR_CATALOGUE: dict[str, tuple[int, bool]] = {
     "INVALID_REQUEST": (400, False),
     "CLAIM_TOO_SHORT": (400, False),
     "CLAIM_TOO_LONG": (400, False),
+    # Accounts (not in the A.8 catalogue; 401 and 409 are new here). Login
+    # answers INVALID_CREDENTIALS for both an unknown email and a wrong
+    # password, so it never reveals which accounts exist.
+    "INVALID_EMAIL": (400, False),
+    "WEAK_PASSWORD": (400, False),
+    "EMAIL_TAKEN": (409, False),
+    "INVALID_CREDENTIALS": (401, False),
+    "UNAUTHORIZED": (401, False),
+    "INVALID_PROFILE": (400, False),
+    "USER_WRITE_FAILED": (500, True),
 }

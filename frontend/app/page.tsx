@@ -5,21 +5,20 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import DemoBadge from "@/components/DemoBadge";
+import ChatTopBar from "@/components/ChatTopBar";
 import DemoChips from "@/components/DemoChips";
 import ErrorToast from "@/components/ErrorToast";
 import FollowupBubble from "@/components/FollowupBubble";
 import MicButton from "@/components/MicButton";
-import NewProblemButton from "@/components/NewProblemButton";
 import RefusalCard from "@/components/RefusalCard";
 import ResolvedCard from "@/components/ResolvedCard";
 import SafetyBanner from "@/components/SafetyBanner";
 import StepCard from "@/components/StepCard";
 import TextInput, { TextInputHandle } from "@/components/TextInput";
 import TranscriptBubble from "@/components/TranscriptBubble";
-import TtsToggle from "@/components/TtsToggle";
 import { COMPANY_DEFAULT } from "@/lib/config";
 import { t } from "@/lib/i18n";
+import { useAuthGuard } from "@/lib/useAuthGuard";
 import { TranscriptMessage, useChatTurn } from "@/lib/useChatTurn";
 
 /** `useSearchParams` needs a Suspense boundary at build time; the chat UI
@@ -35,6 +34,7 @@ export default function ChatPage() {
 
 function ChatPageInner() {
   const company = useSearchParams().get("company") || COMPANY_DEFAULT;
+  const { profile, ready } = useAuthGuard();
   const { messages, busy, error, send, retry, reset, notify, dismissError, lastInput, demoMode } = useChatTurn(company);
   const [text, setText] = useState("");
   const textInputRef = useRef<TextInputHandle>(null);
@@ -55,15 +55,13 @@ function ChatPageInner() {
   // follow-up question, until the technician's next turn starts.
   const awaitingFollowupAnswer = Boolean(messages.at(-1)?.followup);
 
+  // The guard redirects a signed-out or un-onboarded visitor; render nothing
+  // until it has decided, so the chat never flashes before the redirect.
+  if (!ready) return null;
+
   return (
     <main className="chat-page">
-      <header className="chat-topbar">
-        <NewProblemButton onClick={reset} />
-        <div className="chat-topbar__right">
-          {demoMode && <DemoBadge />}
-          <TtsToggle />
-        </div>
-      </header>
+      <ChatTopBar demoMode={demoMode} technicianName={profile?.name} onReset={reset} />
       <div className="messages">
         {messages.length === 0 && demoMode && <DemoChips onPick={(question) => void send({ text: question })} />}
         {messages.map((m) => (
