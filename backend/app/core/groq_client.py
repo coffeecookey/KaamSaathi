@@ -108,6 +108,49 @@ def _parse_keywords(raw: str) -> str:
     return keywords
 
 
+def draft_completion(system_prompt: str, user_prompt: str) -> str:
+    """Call GROQ_DRAFT_MODEL in JSON mode for the UC-06 draft step, retrying
+    once on a 429 after a short wait. Raises AppError(RATE_LIMITED |
+    LLM_FAILED) on failure; JSON-validity retries are draft.py's job."""
+    try:
+        return _call_draft(system_prompt, user_prompt)
+    except groq.RateLimitError as exc:
+        wait_s = min(_retry_after(exc), config.DRAFT_RATE_LIMIT_RETRY_WAIT_S)
+        time.sleep(wait_s)
+        try:
+            return _call_draft(system_prompt, user_prompt)
+        except groq.RateLimitError:
+            raise AppError("RATE_LIMITED", 200, "error.RATE_LIMITED",
+                            wait_s=str(config.DRAFT_RATE_LIMIT_MESSAGE_WAIT_S)) from None
+        except (groq.APITimeoutError, groq.APIStatusError) as exc2:
+            raise _draft_failure(exc2) from exc2
+    except (groq.APITimeoutError, groq.APIStatusError) as exc:
+        raise _draft_failure(exc) from exc
+
+
+def _draft_failure(exc: Exception) -> AppError:
+    """UC-16 edge case 4: a set-but-invalid key fails with 401, which is a
+    distinct, non-retryable error from a generic draft failure."""
+    if getattr(exc, "status_code", None) == 401:
+        return AppError("LLM_AUTH", 200, "error.LLM_AUTH")
+    return AppError("LLM_FAILED", 200, "error.LLM_FAILED")
+
+
+def _call_draft(system_prompt: str, user_prompt: str) -> str:
+    response = _client().chat.completions.create(
+        model=config.GROQ_DRAFT_MODEL,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        response_format={"type": "json_object"},
+        temperature=config.DRAFT_TEMPERATURE,
+        max_tokens=config.DRAFT_MAX_TOKENS,
+        timeout=config.DRAFT_TIMEOUT_S,
+    )
+    return response.choices[0].message.content
+
+
 def _retry_after(exc: groq.RateLimitError) -> float:
     header = getattr(exc, "response", None)
     value = header.headers.get("retry-after") if header is not None else None

@@ -22,3 +22,11 @@ def embed_query(query: str) -> list[float]:
     """Embed one "query: ..."-prefixed string into a normalised vector."""
     vector = _model().encode(query, normalize_embeddings=True)
     return vector.tolist()
+
+
+def embed_passages(passages: list[str]) -> list[list[float]]:
+    """Embed many "passage: ..."-prefixed chunk texts at once (UC-14), in
+    batches of EMBED_PASSAGE_BATCH so a large manual doesn't load every
+    vector into memory in one encode() call."""
+    vectors = _model().encode(passages, batch_size=config.EMBED_PASSAGE_BATCH, normalize_embeddings=True)
+    return vectors.tolist()

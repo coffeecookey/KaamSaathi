@@ -1,17 +1,21 @@
 # POST /chat: validates the multipart request, then hands off to the
 # orchestrator and streams its SSE events back. No business logic here.
 import json
+import logging
 import re
 
 from fastapi import APIRouter, Form, UploadFile
 from fastapi.responses import StreamingResponse
 
 from app import config
-from app.core import chroma_store
+from app.core import chroma_store, demo_mode
 from app.core.errors import AppError
+from app.core.sse import stream_with_heartbeat
 from app.core.text_norm import normalise
 from app.pipeline.orchestrator import run_chat_turn
 from app.schemas import ChatRequest, HistoryTurn
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -38,8 +42,16 @@ async def chat(
         text=stripped_text,
         history=_parse_history(history),
     )
+    pipeline = (
+        demo_mode.run_demo_turn(request.session_id, request.text, request.history, audio_bytes is not None)
+        if config.DEMO_MODE
+        else run_chat_turn(request, audio_bytes, audio_mime)
+    )
+    stream = stream_with_heartbeat(pipeline, config.SSE_HEARTBEAT_S)
     return StreamingResponse(
-        run_chat_turn(request, audio_bytes, audio_mime), media_type="text/event-stream"
+        stream,
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "Connection": "keep-alive"},
     )
 
 
@@ -70,11 +82,16 @@ def _validate_company(company: str) -> str:
 
 
 def _parse_history(history_json: str) -> list[HistoryTurn]:
+    """Parse and validate the client's history field (UC-10). Any problem --
+    bad JSON, a turn that doesn't match HistoryTurn, too many turns or chars
+    -- is logged and treated as `[]`; it never fails the turn."""
     try:
         turns = [HistoryTurn.model_validate(turn) for turn in json.loads(history_json)]
-    except (json.JSONDecodeError, ValueError) as exc:
-        raise AppError("HISTORY_TOO_LONG", 400, "error.HISTORY_TOO_LONG") from exc
+    except (json.JSONDecodeError, ValueError, TypeError):
+        logger.warning("invalid history JSON, treating as empty: %r", history_json[:200])
+        return []
     total_chars = sum(len(turn.text) for turn in turns)
     if len(turns) > config.HISTORY_MAX_TURNS or total_chars > config.HISTORY_MAX_CHARS:
-        raise AppError("HISTORY_TOO_LONG", 400, "error.HISTORY_TOO_LONG")
+        logger.warning("history over limits (%d turns, %d chars), treating as empty", len(turns), total_chars)
+        return []
     return turns

@@ -33,6 +33,21 @@ def retrieve_chunks(text: str, history: list[HistoryTurn], entities: Entities, c
     )
 
 
+def retrieve_by_text(company: str, text: str, where: dict | None) -> list[Chunk]:
+    """UC-15's no-rewrite retrieval: embed `text` directly (no LLM keyword
+    rewrite) and search, filtered by `where` first, falling back to an
+    unfiltered search if the filter finds nothing."""
+    vector = embeddings.embed_query(f"query: {text}")
+    collection = chroma_store.get_collection(company)
+    try:
+        chunks, _ = _search(collection, vector, where)
+    except AppError as error:
+        # /check-manual is a synchronous JSON endpoint (A.8: 500), unlike
+        # /chat's streaming context where this code rides an SSE `error`.
+        raise AppError(error.code, 500, error.message_key) from error
+    return chunks
+
+
 def _query_string(keywords: str, error_code: str | None) -> str:
     suffix = f" {error_code}" if error_code else ""
     return f"query: {keywords}{suffix}"

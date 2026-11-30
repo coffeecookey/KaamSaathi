@@ -1,0 +1,12 @@
+{
+  "whole_word": [
+    "high voltage", "voltage", "230v", "240v", "mains", "live wire", "live",
+    "capacitor", "discharge", "refrigerant", "gas", "r32", "r410a", "r22", "r290",
+    "gas charging", "leak", "brazing", "welding", "compressor terminal",
+    "electric shock", "earthing", "pcb", "short circuit", "fuse bypass", "pressure",
+    "current", "karant", "bijli", "jhatka", "gas bharna", "gas khatam", "taar", "nanga taar"
+  ],
+  "substring": [
+    "करंट", "बिजली", "झटका", "गैस", "कैपेसिटर", "वोल्टेज", "तार"
+  ]
+}

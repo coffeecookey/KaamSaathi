@@ -1,0 +1,884 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-30T12:35:59.401512+00:00",
+  "index_built_at": "2026-11-30T12:17:43.269022+00:00",
+  "company": "demo",
+  "entries": [
+    {
+      "id": "q1_e4",
+      "after": null,
+      "code": "E4",
+      "match_phrases": [
+        "mera split ac e4 error dikha raha hai",
+        "ac me e4 aa raha hai",
+        "AC showing E4 error",
+        "एसी में ई4 एरर आ रहा है"
+      ],
+      "expected_outcome": "step",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "c62b4e7d-cbb0-4f0f-9c08-db502445d704",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "Mera split AC E4 error dikha raha hai",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": "E4",
+              "source": "turn",
+              "all_codes": [
+                "E4"
+              ]
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "split AC E4 error code troubleshooting manual fix",
+            "rewrite_fallback": false,
+            "filter_used": "code",
+            "best_sim": 0.8524998891240387,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "step",
+          "data": {
+            "type": "step",
+            "index": 0,
+            "text": "Indoor coil temperature sensor ki connection ko check karein aur ensure karein ki wiring sahi tarah se lagayi hui ho.",
+            "language": "hi",
+            "safety_restricted": false,
+            "source": {
+              "type": "manual",
+              "manual_id": "097ea6956dae00d5",
+              "manual_name": "KaamSaathi Split AC Service Manual",
+              "page": 5,
+              "section": "E4: Indoor Coil Sensor Fault",
+              "chunk_id": "097ea6956dae00d5:5:0",
+              "quote": "e4: indoor coil temperature sensor fault. check the connection of the indoor coil temperature sensor on the",
+              "similarity": 0.8524998891240387
+            }
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 1,
+            "dropped_steps": 0,
+            "latency_ms": 9983
+          }
+        }
+      ]
+    },
+    {
+      "id": "q1_e4_t2",
+      "after": "q1_e4",
+      "code": "E4",
+      "match_phrases": [
+        "sensor check kar liya abhi bhi e4 aa raha hai",
+        "e4 phir se aa raha hai sensor saaf kar diya"
+      ],
+      "expected_outcome": "step",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "0e5a31f1-4b0d-4cb7-ac6c-5af3e96365b4",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "Sensor check kar liya, abhi bhi E4 aa raha hai",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": "E4",
+              "source": "turn",
+              "all_codes": [
+                "E4"
+              ]
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "Sensor check kar liya, abhi bhi E4 aa raha hai",
+            "rewrite_fallback": true,
+            "filter_used": "code",
+            "best_sim": 0.8839731874583404,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "step",
+          "data": {
+            "type": "step",
+            "index": 0,
+            "text": "Indoor coil temperature sensor assembly ko naya sensor se replace karein.",
+            "language": "hi",
+            "safety_restricted": false,
+            "source": {
+              "type": "manual",
+              "manual_id": "097ea6956dae00d5",
+              "manual_name": "KaamSaathi Split AC Service Manual",
+              "page": 6,
+              "section": "E4: Indoor Coil Sensor Fault",
+              "chunk_id": "097ea6956dae00d5:6:0",
+              "quote": "if the e4 fault returns after cleaning the sensor, replace the indoor coil temperature sensor assembly, since a",
+              "similarity": 0.8839731874583404
+            }
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 1,
+            "dropped_steps": 0,
+            "latency_ms": 2506
+          }
+        }
+      ]
+    },
+    {
+      "id": "q1_e4_t3",
+      "after": "q1_e4_t2",
+      "code": null,
+      "match_phrases": [
+        "ho gaya ab theek chal raha hai",
+        "thik ho gaya ab sab normal"
+      ],
+      "expected_outcome": "resolved",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "2fcc94e8-9a65-498c-af53-1ccf9e7f5c23",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "Ho gaya, ab theek chal raha hai",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": "E4",
+              "source": "history",
+              "all_codes": [
+                "E4"
+              ]
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "Ho gaya, ab theek chal raha hai",
+            "rewrite_fallback": true,
+            "filter_used": "code",
+            "best_sim": 0.8082474588070606,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "resolved",
+          "data": {
+            "type": "resolved",
+            "text": "Glad that's fixed! Let me know if anything else comes up."
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 0,
+            "dropped_steps": 0,
+            "latency_ms": 1422
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2_nocool",
+      "after": null,
+      "code": null,
+      "match_phrases": [
+        "ac mein kuch problem hai samajh nahi aa raha kya karu",
+        "ac thanda nahi kar raha samajh nahi aa raha"
+      ],
+      "expected_outcome": "followup",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "16999d9e-9493-4737-b6e4-a70e2524dbde",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "AC mein kuch problem hai, samajh nahi aa raha kya karu",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": null,
+              "source": "none",
+              "all_codes": []
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "air conditioner troubleshooting common problems compressor refrigerant filter airflow thermostat error codes",
+            "rewrite_fallback": false,
+            "filter_used": "none",
+            "best_sim": 0.8622837727398485,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "followup",
+          "data": {
+            "type": "followup",
+            "question": "Kya aapke AC par koi error code ya model number dikh raha hai?"
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 0,
+            "dropped_steps": 0,
+            "latency_ms": 2136
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2_nocool_t2",
+      "after": "q2_nocool",
+      "code": "E1",
+      "match_phrases": [
+        "e1 likha aa raha hai",
+        "e1 error dikha raha hai ac me"
+      ],
+      "expected_outcome": "step",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "71620e1c-516e-420e-9b57-638d941cf7ea",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "E1 likha aa raha hai",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": "E1",
+              "source": "turn",
+              "all_codes": [
+                "E1"
+              ]
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "E1 error code, AC, display, control board, reset, diagnose, compressor, fan, thermostat, fault, repair, manual",
+            "rewrite_fallback": false,
+            "filter_used": "code",
+            "best_sim": 0.8403985948580049,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "warning",
+          "data": {
+            "type": "safety",
+            "text": "This step involves mains voltage, capacitors or refrigerant gas. Follow standard safety precautions.",
+            "keywords": [
+              "voltage",
+              "mains"
+            ]
+          }
+        },
+        {
+          "event": "step",
+          "data": {
+            "type": "step",
+            "index": 0,
+            "text": "Mains voltage aur outdoor unit ke beech ki wiring ki jaanch karein",
+            "language": "hi",
+            "safety_restricted": false,
+            "source": {
+              "type": "manual",
+              "manual_id": "097ea6956dae00d5",
+              "manual_name": "KaamSaathi Split AC Service Manual",
+              "page": 4,
+              "section": "E1: Power Supply Voltage Fault",
+              "chunk_id": "097ea6956dae00d5:4:0",
+              "quote": "e1: power supply voltage fault. check the incoming mains voltage and the wiring between the outdoor unit a",
+              "similarity": 0.8403985948580049
+            }
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 1,
+            "dropped_steps": 0,
+            "latency_ms": 2992
+          }
+        }
+      ]
+    },
+    {
+      "id": "q3_hindi_leak",
+      "after": null,
+      "code": null,
+      "match_phrases": [
+        "इनडोर यूनिट से पानी टपक रहा है",
+        "indoor unit se pani tapak raha hai"
+      ],
+      "expected_outcome": "step",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "d0298cda-b4a5-460d-8759-2ac8500f0a13",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "इनडोर यूनिट से पानी टपक रहा है",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": null,
+              "source": "none",
+              "all_codes": []
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "इनडोर यूनिट से पानी टपक रहा है",
+            "rewrite_fallback": true,
+            "filter_used": "none",
+            "best_sim": 0.8237666822647469,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "step",
+          "data": {
+            "type": "step",
+            "index": 0,
+            "text": "कंडेनसेट ड्रेन लाइन को साफ़ करें और ड्रेन पैन में ब्लॉकेज है तो हटाएँ।",
+            "language": "hi",
+            "safety_restricted": false,
+            "source": {
+              "type": "manual",
+              "manual_id": "097ea6956dae00d5",
+              "manual_name": "KaamSaathi Split AC Service Manual",
+              "page": 8,
+              "section": "Maintenance",
+              "chunk_id": "097ea6956dae00d5:8:0",
+              "quote": "if water drips from the indoor unit, clear the condensate drain line and check the drain pan for blockage. cle",
+              "similarity": 0.8237666822647469
+            }
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 1,
+            "dropped_steps": 0,
+            "latency_ms": 2277
+          }
+        }
+      ]
+    },
+    {
+      "id": "q4_capacitor",
+      "after": null,
+      "code": null,
+      "match_phrases": [
+        "outdoor unit ka capacitor kaise check karu",
+        "capacitor kaise test karen outdoor unit ka"
+      ],
+      "expected_outcome": "step",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "469c7e41-bc8f-4481-ba1c-493f33524af7",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "Outdoor unit ka capacitor kaise check karu?",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": null,
+              "source": "none",
+              "all_codes": []
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "Outdoor unit ka capacitor kaise check karu?",
+            "rewrite_fallback": true,
+            "filter_used": "none",
+            "best_sim": 0.8762089565850288,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "warning",
+          "data": {
+            "type": "safety",
+            "text": "This step involves mains voltage, capacitors or refrigerant gas. Follow standard safety precautions.",
+            "keywords": [
+              "capacitor",
+              "mains"
+            ]
+          }
+        },
+        {
+          "event": "step",
+          "data": {
+            "type": "step",
+            "index": 0,
+            "text": "Outdoor unit ka capacitor check karne se pehle mains switch off karein, breaker lock out karein aur kam se kam 10 minute rukhein.",
+            "language": "hi",
+            "safety_restricted": false,
+            "source": {
+              "type": "manual",
+              "manual_id": "097ea6956dae00d5",
+              "manual_name": "KaamSaathi Split AC Service Manual",
+              "page": 2,
+              "section": "Safety Precautions",
+              "chunk_id": "097ea6956dae00d5:2:0",
+              "quote": "before servicing the outdoor unit capacitor, switch off the mains and lock out the breaker. wait at least 10 m",
+              "similarity": 0.8762089565850288
+            }
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 1,
+            "dropped_steps": 0,
+            "latency_ms": 2405
+          }
+        }
+      ]
+    },
+    {
+      "id": "q5_unclear_fault",
+      "after": null,
+      "code": "H9",
+      "match_phrases": [
+        "ac mein h9 error dikha raha hai jalne ki smell aa rahi hai",
+        "h9 error aur jalne ki smell"
+      ],
+      "expected_outcome": "followup",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "f35a4ed0-1d99-48cb-a0ab-39785c18e9be",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "AC mein H9 error dikha raha hai, jalne ki smell bhi aa rahi hai",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": "H9",
+              "source": "turn",
+              "all_codes": [
+                "H9"
+              ]
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "H9 error, burning smell, AC, refrigerant leak, compressor, wiring, overheating, gas leak, safety, diagnostic, repair",
+            "rewrite_fallback": false,
+            "filter_used": "unfiltered_fallback",
+            "best_sim": 0.8593234923294069,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "followup",
+          "data": {
+            "type": "followup",
+            "question": "Kripya AC ka model number aur H9 error code ka description ya manual ka sambandhit hissa batayen?"
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 0,
+            "dropped_steps": 0,
+            "latency_ms": 2210
+          }
+        }
+      ]
+    },
+    {
+      "id": "q6_refuse",
+      "after": null,
+      "code": null,
+      "match_phrases": [
+        "ar18ty3qbua ko wifi se kaise connect karein",
+        "ac ka wifi setup kaise karen ar18ty3qbua"
+      ],
+      "expected_outcome": "refusal",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "a0dc4a21-083a-4dcf-a5e8-6f98c1fb7df3",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "AR18TY3QBUA ko WiFi se kaise connect karein?",
+            "stt_language": null,
+            "entities": {
+              "model": "AR18TY3QBUA",
+              "model_known": false,
+              "error_code": null,
+              "source": "turn",
+              "all_codes": []
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "AR18TY3QBUA WiFi connect WiFi setup WiFi configuration WiFi instructions WiFi manual WiFi setup steps",
+            "rewrite_fallback": false,
+            "filter_used": "none",
+            "best_sim": 0.8452044876668395,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "hi"
+          }
+        },
+        {
+          "event": "refusal",
+          "data": {
+            "type": "refusal",
+            "reason": "no_grounded_answer",
+            "text": "I don't have a verified step for this from the manual or trusted sources. Please check with a senior technician or raise a service request.",
+            "web_checked": false
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 0,
+            "dropped_steps": 0,
+            "latency_ms": 1617
+          }
+        }
+      ]
+    },
+    {
+      "id": "q7_tamil",
+      "after": null,
+      "code": "E4",
+      "match_phrases": [
+        "ac la e4 error varudhu",
+        "e4 error varudhu ac la"
+      ],
+      "expected_outcome": "step",
+      "events": [
+        {
+          "event": "meta",
+          "data": {
+            "type": "meta",
+            "session_id": "f74a582d-c594-4d5f-8dad-d12809407f55",
+            "demo_mode": false,
+            "demo_fallback": false,
+            "demo_entry_id": null,
+            "input_mode": "text",
+            "transcript": "AC la E4 error varudhu",
+            "stt_language": null,
+            "entities": {
+              "model": null,
+              "model_known": false,
+              "error_code": "E4",
+              "source": "turn",
+              "all_codes": [
+                "E4"
+              ]
+            },
+            "web_enabled": false
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": "AC la E4 error varudhu",
+            "rewrite_fallback": true,
+            "filter_used": "code",
+            "best_sim": 0.8472364113401291,
+            "web_used": null,
+            "web_error": null,
+            "language": null
+          }
+        },
+        {
+          "event": "meta_update",
+          "data": {
+            "type": "meta_update",
+            "keywords": null,
+            "rewrite_fallback": null,
+            "filter_used": null,
+            "best_sim": null,
+            "web_used": null,
+            "web_error": null,
+            "language": "ta"
+          }
+        },
+        {
+          "event": "step",
+          "data": {
+            "type": "step",
+            "index": 0,
+            "text": "Indoor coil temperature sensor-இன் இணைப்பைச் சரிபார்க்கவும்.",
+            "language": "ta",
+            "safety_restricted": false,
+            "source": {
+              "type": "manual",
+              "manual_id": "097ea6956dae00d5",
+              "manual_name": "KaamSaathi Split AC Service Manual",
+              "page": 5,
+              "section": "E4: Indoor Coil Sensor Fault",
+              "chunk_id": "097ea6956dae00d5:5:0",
+              "quote": "e4: indoor coil temperature sensor fault. check the connection of the indoor coil temperature sensor on the",
+              "similarity": 0.8472364113401291
+            }
+          }
+        },
+        {
+          "event": "done",
+          "data": {
+            "type": "done",
+            "demo_mode": false,
+            "steps_shown": 1,
+            "dropped_steps": 0,
+            "latency_ms": 2054
+          }
+        }
+      ]
+    }
+  ]
+}

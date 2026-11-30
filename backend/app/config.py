@@ -64,11 +64,14 @@ TOP_K = 5
 MIN_CHUNK_SIM = 0.70
 WEAK_SIM_THRESHOLD = 0.80
 
-# Not named by the spec, which only says "the small Groq model"; picked for
-# low latency since rewrite must stay under the 700ms p50 budget.
-GROQ_REWRITE_MODEL = "llama-3.1-8b-instant"
+# The spec's named model (llama-3.1-8b-instant) is no longer served on this
+# Groq account (404 model_not_found) -- swapped for the fastest available
+# general-purpose model. Can still be overridden via env.
+GROQ_REWRITE_MODEL = os.getenv("GROQ_REWRITE_MODEL") or "openai/gpt-oss-20b"
 REWRITE_TIMEOUT_S = 20
-REWRITE_MAX_TOKENS = 60
+# gpt-oss models spend tokens on hidden reasoning before the JSON answer;
+# 60 (enough for llama-3.1-8b-instant) truncated every reply.
+REWRITE_MAX_TOKENS = 300
 REWRITE_TEMPERATURE = 0
 REWRITE_HISTORY_TURNS = 2  # last 2 turns feed the rewrite prompt
 REWRITE_MAX_KEYWORDS = 25  # keywords longer than this fall back to the raw text
@@ -81,3 +84,65 @@ WEB_SEARCH_TIMEOUT_S = 6
 WEB_QUERY_MAX_CHARS = 400
 WEB_CONTENT_MIN_CHARS = 80
 WEB_CONTENT_MAX_CHARS = 1500
+
+# The spec's named model (llama-3.3-70b-versatile) is no longer served on
+# this Groq account either; swapped for the largest available general-
+# purpose model, for the best instruction-following on the JSON schema.
+GROQ_DRAFT_MODEL = os.getenv("GROQ_DRAFT_MODEL") or "openai/gpt-oss-120b"
+DRAFT_TIMEOUT_S = 20
+DRAFT_MAX_TOKENS = 1500  # gpt-oss's hidden reasoning tokens need more room than 700
+# 0, not the spec's unlisted 0.2: a troubleshooting assistant should answer
+# the same grounded way every time, not sample creatively between a step
+# and a follow-up for the same weak-retrieval question.
+DRAFT_TEMPERATURE = 0
+DRAFT_RATE_LIMIT_RETRY_WAIT_S = 3  # retries once after min(retry-after, this)
+DRAFT_RATE_LIMIT_MESSAGE_WAIT_S = 10  # what we tell the user to wait
+MAX_DRAFT_CANDIDATES = 3
+MAX_STEPS_PER_TURN = 1
+
+QUOTE_MIN_CHARS = 20
+QUOTE_MAX_CHARS = 250
+QUOTE_MIN_WORDS = 4
+QUOTE_FUZZY_MIN_RATIO = 90  # rapidfuzz.fuzz.partial_ratio cutoff for a verified quote
+
+# --- UC-07: safety layer -------------------------------------------------------
+SAFETY_KEYWORDS_PATH = str(Path(__file__).resolve().parent.parent.parent / "data" / "safety_keywords.json")
+
+# --- UC-11: follow-up question -------------------------------------------------
+FOLLOWUP_QUESTION_MAX_CHARS = 150
+
+# --- UC-08: stream the step with its source -----------------------------------
+SSE_HEARTBEAT_S = 10  # ": ping" comment written after this long with no event
+DRAFT_STEP_MAX_CHARS = 300  # longer step text is cut at the last sentence boundary
+
+# --- UC-13/14: upload, parse, chunk, tag and index a manual -------------------
+PDF_MAX_BYTES = 20 * 1024 * 1024  # 20 MB
+PDF_MAX_PAGES = 400
+MIN_TEXT_CHARS_PER_PAGE = 50  # pages with less extracted text count as image-only
+SCANNED_PAGE_RATIO = 0.8  # >= this fraction of image-only pages rejects the PDF
+MODEL_NUMBER_PATTERN = r"^[A-Za-z0-9\-/]{3,20}$"
+MAX_MODELS_PER_MANUAL = 30
+MANUAL_NAME_MAX_CHARS = 80
+AC_TERMS = [
+    "air conditioner", "split", "inverter", "compressor", "refrigerant",
+    "indoor unit", "outdoor unit", "cooling", "btu", "tonnage", "evaporator", "condenser",
+]
+AC_TERMS_MIN_DISTINCT = 3  # fewer distinct terms found -> NOT_AC_MANUAL
+CHUNK_CHARS = 900
+CHUNK_OVERLAP = 150
+CHUNK_MIN_MERGE_CHARS = 40  # a chunk shorter than this is merged into the previous one
+METADATA_MODEL_SCAN_PAGES = 3  # the model-number regex only scans the first N pages
+EMBED_PASSAGE_BATCH = 32
+UPSERT_BATCH = 256
+BUILD_INFO_PATH = str(Path(__file__).resolve().parent.parent.parent / "data" / "chroma_db" / "BUILD_INFO.json")
+
+# --- UC-15: check whether a claim is in the manual -----------------------------
+CLAIM_MIN_CHARS = 10
+CLAIM_MAX_CHARS = 500
+CHECK_MANUAL_CANDIDATES = 3
+
+# --- UC-16: DEMO_MODE without GROQ_API_KEY -------------------------------------
+DEMO_CACHE_PATH = str(Path(__file__).resolve().parent.parent.parent / "data" / "demo_cache.json")
+DEMO_MATCH_MIN = 85  # rapidfuzz token_set_ratio needed to replay a cached answer
+DEMO_MIN_SHARED_WORDS = 3  # typed text and a cached phrase must share this many words
+DEMO_STEP_DELAY_S = 0.25  # pause before the first step/followup/refusal/resolved event

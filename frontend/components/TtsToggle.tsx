@@ -2,15 +2,20 @@
 // remembers the choice; the StepCard speaker button always works regardless.
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { isAutoPlayEnabled, isAvailable, setAutoPlayEnabled } from "@/lib/tts";
 
 /** 🔊/🔇 button that turns automatic step/followup/refusal/resolved speech on or off. */
 export default function TtsToggle() {
+  const [mounted, setMounted] = useState(false);
   const [enabled, setEnabled] = useState(isAutoPlayEnabled);
 
-  if (!isAvailable()) return null;
+  // speechSynthesis only exists in the browser, so isAvailable() must wait
+  // for the client mount to match the server's first render (no button).
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted || !isAvailable()) return null;
 
   function toggle() {
     const next = !enabled;

@@ -3,13 +3,21 @@
 # reader. No test here touches the network.
 import json
 import math
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app import config
-from app.core import chroma_store, embeddings, groq_client, tavily_client
+from app.core import chroma_store, demo_mode, embeddings, groq_client, tavily_client
 from app.main import app
+
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+# Captured before `tmp_chroma` monkeypatches embeddings.embed_query to the
+# fake deterministic stand-in, so `indexed_test_company` can restore the
+# real e5 model for tests that query a collection built with real vectors.
+_REAL_EMBED_QUERY = embeddings.embed_query
 
 
 @pytest.fixture(autouse=True)
@@ -17,6 +25,42 @@ def not_demo_mode(monkeypatch):
     """Tests run with no GROQ_API_KEY, which would otherwise force
     DEMO_MODE on; default it off so voice tests exercise the real path."""
     monkeypatch.setattr(config, "DEMO_MODE", False)
+
+
+@pytest.fixture(autouse=True)
+def reset_demo_cache():
+    """UC-16: each test starts with no demo cache loaded, so a prior test's
+    `load_cache()` never leaks into another test's `match_demo()`."""
+    demo_mode._cache = None
+    yield
+    demo_mode._cache = None
+
+
+@pytest.fixture
+def tiny_pdf() -> bytes:
+    return (FIXTURES_DIR / "tiny_manual.pdf").read_bytes()
+
+
+@pytest.fixture
+def scanned_pdf() -> bytes:
+    return (FIXTURES_DIR / "scanned.pdf").read_bytes()
+
+
+@pytest.fixture
+def corrupt_pdf() -> bytes:
+    return (FIXTURES_DIR / "corrupt.pdf").read_bytes()
+
+
+@pytest.fixture
+def indexed_test_company(tmp_chroma, tiny_pdf, monkeypatch) -> str:
+    """`tiny_manual.pdf` already ingested into company_test, with real
+    (non-fake) e5 embeddings for both passages and queries, for retrieval/
+    check-manual tests that need real similarity scores."""
+    monkeypatch.setattr(embeddings, "embed_query", _REAL_EMBED_QUERY)
+    from app.ingest.indexer import ingest_pdf
+
+    ingest_pdf(tiny_pdf, "test", [], None, "tiny_manual")
+    return "test"
 
 
 # UC-04: primary tags are weighted far above secondary ones, so two chunks
@@ -135,6 +179,48 @@ class FakeTavily:
         return self._results
 
 
+_NO_STEPS_DRAFT_JSON = (
+    '{"language": "en", "steps": [], "resolved": false, "needs_followup": false, "followup_question": null}'
+)
+
+
+class FakeDraft:
+    """Swaps in for core.groq_client.draft_completion. Defaults to a no-steps
+    response (UC-06 refusal, no quotes to verify). `.set_json(*bodies)`
+    scripts the raw response(s) returned on successive calls -- pass two to
+    exercise the invalid-JSON retry. `.fail_with(...)` scripts an exception.
+    `.calls` records each user_prompt passed in."""
+
+    def __init__(self):
+        self._responses: list[str] = [_NO_STEPS_DRAFT_JSON]
+        self._error: Exception | None = None
+        self.calls: list[str] = []
+
+    def set_json(self, *bodies: str) -> None:
+        self._responses = list(bodies)
+        self._error = None
+
+    def fail_with(self, error: Exception) -> None:
+        self._error = error
+
+    def __call__(self, system_prompt: str, user_prompt: str) -> str:
+        self.calls.append(user_prompt)
+        if self._error is not None:
+            raise self._error
+        if len(self._responses) > 1:
+            return self._responses.pop(0)
+        return self._responses[0]
+
+
+@pytest.fixture(autouse=True)
+def fake_draft(monkeypatch):
+    """No test hits the real draft LLM; a test can call .set_json(...) or
+    .fail_with(...) on the fixture for UC-06-specific scripted responses."""
+    fake = FakeDraft()
+    monkeypatch.setattr(groq_client, "draft_completion", fake)
+    yield fake
+
+
 @pytest.fixture
 def fake_tavily(monkeypatch):
     """Enables WEB_ENABLED and swaps in a FakeTavily for tavily_client.search,
@@ -151,10 +237,11 @@ def client():
 
 
 def read_sse(response_text: str) -> list[dict]:
-    """Parse an SSE response body into a list of {"event":..., **data}."""
+    """Parse an SSE response body into a list of {"event":..., **data},
+    ignoring `: ping` heartbeat comments (UC-08)."""
     events = []
     for block in response_text.strip().split("\n\n"):
-        if not block.strip():
+        if not block.strip() or block.startswith(":"):
             continue
         event_name, data_line = block.split("\n", 1)
         data = json.loads(data_line.removeprefix("data: "))

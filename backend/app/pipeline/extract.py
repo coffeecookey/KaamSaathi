@@ -104,6 +104,27 @@ def _pick_winning_code(text: str, matches: list[re.Match]) -> str:
     return _canonical_code(matches[-1])
 
 
+def find_error_codes(text: str) -> list[str]:
+    """All distinct canonical error codes mentioned in `text` (UC-14 chunk
+    tagging), e.g. "E4: Indoor coil sensor fault" -> ["E4"]. Reuses the same
+    regex and canonicaliser as turn-level extraction."""
+    canonical = _canonicalise(text)
+    matches = [m for m in ERROR_CODE_PATTERN.finditer(canonical) if not _is_code_like(canonical, m)]
+    return sorted({_canonical_code(m) for m in matches})
+
+
+def find_model_tokens(text: str) -> list[str]:
+    """All distinct model-number-shaped tokens in `text` (UC-14 manual
+    metadata), excluding the same false positives (units, error codes) as
+    turn-level extraction."""
+    tokens = set()
+    for match in MODEL_TOKEN_PATTERN.finditer(text.upper()):
+        token = match.group(0)
+        if not _is_excluded_token(token):
+            tokens.add(token)
+    return sorted(tokens)
+
+
 def _extract_model(text_upper: str, known_models: list[str]) -> tuple[str | None, bool]:
     for match in MODEL_TOKEN_PATTERN.finditer(text_upper):
         token = match.group(0)

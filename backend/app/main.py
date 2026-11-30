@@ -1,13 +1,21 @@
-# FastAPI app entrypoint: CORS, the AppError -> JSON handler, and route
-# registration. No business logic lives here.
+# FastAPI app entrypoint: CORS, the AppError -> JSON handler, startup banner
+# and route registration. No business logic lives here.
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.core import embeddings
-from app.core.errors import AppError
+from app import config
+from app.core import chroma_store, demo_mode, embeddings
+from app.core.errors import ERROR_CATALOGUE, AppError
 from app.core.messages import t
+from app.pipeline import safety
 from app.routes.chat import router as chat_router
+from app.routes.check_manual import router as check_manual_router
+from app.routes.ingest import router as ingest_router
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="KaamSaathi backend")
 
@@ -19,12 +27,18 @@ app.add_middleware(
 )
 
 app.include_router(chat_router)
+app.include_router(ingest_router)
+app.include_router(check_manual_router)
 
 
 @app.exception_handler(AppError)
 async def handle_app_error(_request: Request, error: AppError) -> JSONResponse:
+    """Turn an AppError raised before streaming into the A.5 error JSON
+    shape, with `retryable` from the error catalogue."""
     message = t(error.message_key, **error.vars)
-    return JSONResponse(status_code=error.http_status, content={"code": error.code, "message": message})
+    _, retryable = ERROR_CATALOGUE.get(error.code, (error.http_status, False))
+    body = {"error": {"code": error.code, "message": message, "retryable": retryable}, "demo_mode": config.DEMO_MODE}
+    return JSONResponse(status_code=error.http_status, content=body)
 
 
 @app.on_event("startup")
@@ -32,6 +46,33 @@ async def warm_embedder() -> None:
     """Load the e5 embedding model once at startup so the first retrieval
     isn't slowed down by a cold load (UC-04)."""
     embeddings.warm()
+
+
+@app.on_event("startup")
+async def check_safety_keywords() -> None:
+    """Load data/safety_keywords.json once at startup; a missing or invalid
+    file must crash the app immediately, not on the first chat turn (UC-07)."""
+    safety.load_keywords()
+
+
+@app.on_event("startup")
+async def load_demo_cache_at_startup() -> None:
+    """Load data/demo_cache.json once at startup (UC-16); a missing or
+    invalid cache logs a warning instead of crashing, so DEMO_MODE still
+    starts and every demo turn falls through to `demo_not_cached`."""
+    demo_mode.load_cache()
+
+
+@app.on_event("startup")
+async def log_startup_banner() -> None:
+    """UC-18 startup banner: mode, web fallback, and how many chunks are in
+    each committed company collection, so a judge can see the app is ready."""
+    mode = "DEMO" if config.DEMO_MODE else "LIVE"
+    web = "ON" if config.WEB_ENABLED else "OFF"
+    logger.warning("MODE=%s (GROQ_API_KEY %s): /chat serves %s", mode, "unset" if config.DEMO_MODE else "set", "cached answers" if config.DEMO_MODE else "live answers")
+    logger.warning("WEB=%s (TAVILY_API_KEY %s): web fallback %s", web, "set" if config.WEB_ENABLED else "not set", "enabled" if config.WEB_ENABLED else "skipped")
+    collections = ", ".join(f"company_{slug} ({chroma_store.get_collection(slug).count()} chunks)" for slug in chroma_store.list_companies())
+    logger.warning("KaamSaathi backend ready · MODE=%s · WEB=%s · collections: %s", mode, web, collections or "none")
 
 
 @app.get("/health")
