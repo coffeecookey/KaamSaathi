@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MIC_MAX_DURATION_S } from "@/lib/config";
 import { MicPermissionDeniedError, Recorder } from "@/lib/recorder";
+import { cancel as cancelSpeech } from "@/lib/tts";
 
 type Callbacks = {
   onRecorded: (blob: Blob) => void;
@@ -33,6 +34,7 @@ export function useMicRecorder({ onRecorded, onTooShort, onPermissionDenied }: C
   }
 
   async function start() {
+    cancelSpeech(); // UC-09: any TTS playing stops the moment a new recording starts
     const recorder = new Recorder();
     try {
       await recorder.start(stop);

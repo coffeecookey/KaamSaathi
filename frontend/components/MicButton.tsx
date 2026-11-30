@@ -11,11 +11,13 @@ type Props = {
   onRecorded: (blob: Blob) => void;
   onTooShort: () => void;
   onPermissionDenied: () => void;
+  title?: string;
 };
 
 /** Tap-to-record mic button: red + countdown while recording, spinner
- * while the parent awaits a transcript, grey-with-slash if denied. */
-export default function MicButton({ disabled, transcribing, onRecorded, onTooShort, onPermissionDenied }: Props) {
+ * while the parent awaits a transcript, grey-with-slash if denied or
+ * disabled (UC-16: greyed with a tooltip in demo mode). */
+export default function MicButton({ disabled, transcribing, onRecorded, onTooShort, onPermissionDenied, title }: Props) {
   const { recording, secondsLeft, denied, toggle } = useMicRecorder({
     onRecorded,
     onTooShort,
@@ -37,6 +39,7 @@ export default function MicButton({ disabled, transcribing, onRecorded, onTooSho
       onClick={() => !disabled && !transcribing && toggle()}
       aria-disabled={disabled || transcribing}
       aria-label={label}
+      title={title}
       data-state={state}
       className="mic-button"
     >

@@ -30,6 +30,13 @@ export function appendTurn(turn: HistoryTurn): HistoryTurn[] {
   return trimmed;
 }
 
+/** Clears this tab's session_id and history (UC-10 "+ New problem"). */
+export function clearSession(): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(SESSION_ID_KEY);
+  window.sessionStorage.removeItem(HISTORY_KEY);
+}
+
 function trimHistory(turns: HistoryTurn[]): HistoryTurn[] {
   let kept = turns.slice(-HISTORY_MAX_TURNS);
   let totalChars = kept.reduce((sum, turn) => sum + turn.text.length, 0);

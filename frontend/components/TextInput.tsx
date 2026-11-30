@@ -11,12 +11,13 @@ type Props = {
   onChange: (value: string) => void;
   onSubmit: () => void;
   disabled: boolean;
+  placeholder?: string;
 };
 
 export type TextInputHandle = { focus: () => void };
 
 /** Text box + send button, the non-voice path for asking a question. */
-const TextInput = forwardRef<TextInputHandle, Props>(function TextInput({ value, onChange, onSubmit, disabled }, ref) {
+const TextInput = forwardRef<TextInputHandle, Props>(function TextInput({ value, onChange, onSubmit, disabled, placeholder }, ref) {
   const inputRef = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }));
 
@@ -30,7 +31,7 @@ const TextInput = forwardRef<TextInputHandle, Props>(function TextInput({ value,
         ref={inputRef}
         type="text"
         value={value}
-        placeholder={t("chat.input.placeholder")}
+        placeholder={placeholder ?? t("chat.input.placeholder")}
         disabled={disabled}
         maxLength={TEXT_MAX_CHARS}
         onChange={(e) => onChange(e.target.value)}

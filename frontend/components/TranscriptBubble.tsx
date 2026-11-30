@@ -3,13 +3,13 @@
 // model/error-code entities (UC-03), and a dev-only debug row for the UC-04
 // retrieval signals (keywords/filter_used/best_sim).
 import { t } from "@/lib/i18n";
-import type { Entities, RetrieveMeta } from "@/lib/types";
+import type { Entities, RetrieveDebugMeta } from "@/lib/types";
 
 type Props = {
   transcript: string;
   inputMode: "voice" | "text";
   entities?: Entities;
-  retrieveMeta?: RetrieveMeta;
+  retrieveMeta?: RetrieveDebugMeta;
 };
 
 /** Renders the technician's turn (transcript or typed text) as a chat bubble. */
@@ -30,7 +30,7 @@ export default function TranscriptBubble({ transcript, inputMode, entities, retr
 }
 
 /** Dev-only collapsible row showing the UC-04 retrieval debug signals. */
-function DebugRow({ meta }: { meta: RetrieveMeta }) {
+function DebugRow({ meta }: { meta: RetrieveDebugMeta }) {
   return (
     <details className="bubble__debug">
       <summary>Debug</summary>
