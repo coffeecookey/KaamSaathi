@@ -1,8 +1,21 @@
-# KaamSaathi
+# KaamSaathi - RAG based saathi, easy troubleshooting for technicians
+
+[![RAG](https://img.shields.io/badge/RAG-Chroma%20%2B%20e5--small-5A4FCF?style=flat-square)](#retrieval-augmented-and-verified)
+[![tests](https://img.shields.io/badge/tests-169%20passing-brightgreen?style=flat-square&logo=pytest&logoColor=white)](#development)
+[![no keys needed](https://img.shields.io/badge/runs%20with-no%20API%20keys-success?style=flat-square)](#quick-start)
+[![Docker](https://img.shields.io/badge/Docker-compose%20up-2496ED?style=flat-square&logo=docker&logoColor=white)](#quick-start)
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Chroma](https://img.shields.io/badge/Chroma-0.5.23-FFCA28?style=flat-square)
+![e5-small](https://img.shields.io/badge/e5--small-384%20dim-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
+![Groq](https://img.shields.io/badge/Groq-STT%20%2B%20LLM-F55036?style=flat-square)
 
 A voice-first repair copilot for Indian AC technicians. Speak or type the problem in Hindi,
-Hinglish, Tamil or English, and get back exactly one verified repair step with the manual page it
-came from, or an honest refusal. Never a guess.
+Hinglish, Tamil or English, and get back exactly one repair step, retrieved from the manual and
+quote-verified against it, or an honest refusal. Never a guess.
 
 Full behaviour spec: [`kaamsaathi-mvp-spec.md`](kaamsaathi-mvp-spec.md).
 Accounts design notes: [`login.md`](login.md).
@@ -22,16 +35,48 @@ cannot be found is dropped before it is ever streamed, even if the language mode
 When nothing survives that check, the app refuses and says so. The refusal text is a fixed string
 from a locale file, never model output, so it cannot hallucinate.
 
-Three decisions shape the rest of the system:
+### Retrieval augmented, and verified
 
-- **One step per turn.** A technician with greasy hands cannot follow a numbered list of nine.
-  The model drafts up to three candidates so there are backups if verification rejects the first,
-  but only one verified step reaches the screen.
-- **The manual first, the web second.** Retrieval runs against the company's own indexed manuals.
-  Only when the best match is weak (cosine similarity below 0.80) does Tavily get called, and any
-  step sourced from the web is labelled as not being from the official manual.
+Answers are produced by a retrieval-augmented generation pipeline over the company's own manuals.
+All three RAG stages are explicit modules:
+
+- **Retrieve.** At upload time (`app/ingest/`) a PDF becomes 900-character chunks with 150
+  characters of overlap, each tagged with its model numbers, error codes, section title and page,
+  embedded with `multilingual-e5-small` and upserted into a Chroma collection for that company. At
+  query time (`pipeline/retrieve.py`) the turn is embedded and matched against that collection:
+  top 5, anything below 0.70 cosine similarity discarded.
+- **Augment.** `pipeline/draft.py` labels the surviving chunks `M1` to `M5` (and any web results
+  `W1` to `W3`) and injects their full text into the prompt under a `Sources:` block.
+- **Generate.** `prompts/draft.txt` instructs the model to answer "using ONLY the numbered sources
+  given to you below. Do not use outside knowledge, even if you know the answer."
+
+Three things make this stricter than a standard RAG setup:
+
+- **Grounding is verified after generation, not assumed.** Most pipelines stop at generation and
+  trust the model stayed faithful to its context. Here every step must carry a 20 to 250 character
+  quote copied verbatim from its cited source plus a `source_id`. `pipeline/verify.py` then
+  re-checks that quote against the real chunk text with `rapidfuzz.partial_ratio >= 90`. A step
+  that fails is discarded, which is why the model drafts up to three candidates as backups. If all
+  of them fail, the technician gets the refusal rather than an unsourced answer.
+- **Retrieval is hybrid, not purely semantic.** Vector search is combined with Chroma metadata
+  pre-filtering on the model number and error code pulled out by regex, narrowing from
+  `model+code` to `code` to `model` to unfiltered. Embeddings alone are weak at telling `E4` from
+  `E1`, so the extracted code does that part.
+- **A second corpus backs up the first.** When the best manual chunk is below 0.80 similarity,
+  Tavily retrieves up to 3 web results that enter the same labelled-source and verification
+  pipeline, flagged in the UI as not from the official manual.
+
+Queries are embedded with the `query: ` prefix and chunks with `passage: `, as e5 requires; the
+two are not interchangeable.
+
+Two further decisions shape the rest of the system:
+
+- **One step per turn.** A technician with greasy hands cannot follow a numbered list of nine, so
+  of the candidates that survive verification only the first reaches the screen.
 - **It runs with no API keys.** With `GROQ_API_KEY` unset the app boots into DEMO MODE and replays
   recorded answers for the scripted demo questions, so a fresh clone is immediately demonstrable.
+  That path bypasses retrieval entirely (`core/demo_mode.py` fuzzy-matches the question against
+  the recorded set), which is the one place an answer does not come from the RAG pipeline.
 
 Language is handled in two separate layers. Fixed text (labels, errors, banners, the refusal) is
 English and lives in locale files. The answer language follows whatever the technician's most
@@ -39,9 +84,11 @@ recent message was written in, including script, so switching from Hinglish to T
 switches the replies from that turn onward.
 
 **Stack.** FastAPI and Pydantic v2 on Python 3.11. Next.js 14 (App Router), React 18 and
-TypeScript on Node 20. Chroma with `intfloat/multilingual-e5-small` for retrieval. Groq for
-speech-to-text and both language model calls. Tavily for web fallback. PyMuPDF for PDF parsing and
-rapidfuzz for quote verification.
+TypeScript on Node 20. Chroma as the vector store with `intfloat/multilingual-e5-small` (384-dim)
+for embeddings. Groq for speech-to-text and both language model calls. Tavily for the web
+fallback corpus. PyMuPDF for PDF parsing and rapidfuzz for quote verification. There is no RAG
+framework in between: retrieval is roughly 110 lines in `pipeline/retrieve.py`, talking to the
+Chroma and embedding wrappers in `app/core/` directly.
 
 ## Architecture
 
@@ -79,8 +126,9 @@ rapidfuzz for quote verification.
   └────────────────────┘   └──────────────────────┘   └────────────────────────┘
 ```
 
-### One chat turn
+### The RAG pipeline, one chat turn
 
+Steps 4 and 5 retrieve, step 6 augments and generates, step 7 verifies the result is grounded.
 `pipeline/orchestrator.py` runs these in order and yields SSE events as it goes. Everything
 external is reached through a wrapper in `core/`, so tests swap in fakes and never touch the
 network. A single `TURN_DEADLINE` stopwatch covers the whole turn, because the per-call timeouts
